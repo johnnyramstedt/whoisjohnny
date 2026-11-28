@@ -7,12 +7,17 @@ var BODIES=['#a86a3d','#c93c2b','#222222','#e98c7b','#e8832a','#2f9e5b','#2f4fd0
 var HAIRC=['#1a1a1a','#6b4226','#e8832a','#18a3a3','#f08fb0','#f3d34a','#c93c2b','#2f4fd0'];
 var PAPERS=['#fbfaf6','#f6efe0','#e8f1f0','#f4e6ea','#ece9f6','#fdf3c8','#e3eadf'];
 var UID=0;
-// Christmas Nobodies: numbers 9001-9044, shown as "X-mas 001" and so on.
+// Christmas Nobodies: numbers from 9001, shown as "X-mas 001" and so on.
+// The first 44 (9001-9044) were made by hand. When fewer than 20 are left on the shelf, 20 more arrive
+// (the server keeps the highest number and tells the page through setXmasMax).
 export var XMAS_FROM=9001, XMAS_TO=9044;
-// Some are dressed as Santa, some are snowmen.
+var XMAS_FIRST=9044;
+export function setXmasMax(m){ m=+m; if(m>XMAS_TO && m<=9999){ XMAS_TO=m; XC=null; } }
+// Some are dressed as Santa, some are snowmen. After the first 44: every sixth new one is a Santa,
+// every seventh a snowman (when both, Santa wins).
 var SANTAS=[9011,9012,9020,9027,9034,9041], SNOWMEN=[9013,9014,9017,9024,9031,9038,9044];
-export function isSanta(n){ return SANTAS.indexOf(n)>=0; }
-export function isSnowman(n){ return SNOWMEN.indexOf(n)>=0; }
+export function isSanta(n){ return SANTAS.indexOf(n)>=0 || (n>XMAS_FIRST && n<=9999 && (n-XMAS_FIRST)%6===0); }
+export function isSnowman(n){ return SNOWMEN.indexOf(n)>=0 || (n>XMAS_FIRST && n<=9999 && (n-XMAS_FIRST)%7===0 && (n-XMAS_FIRST)%6!==0); }
 export function isXmas(n){ return n>=XMAS_FROM && n<=XMAS_TO; }
 
 // ---- Advent calendar --------------------------------------------------------
@@ -21,8 +26,8 @@ export function isXmas(n){ return n>=XMAS_FROM && n<=XMAS_TO; }
 export var ADVENT_YEAR=2026;
 // The calendar is switched off for now: every Christmas Nobody is out. Set to true to bring the doors back.
 export var ADVENT_ON=false;
-export function adventDoor(n){ if(!isXmas(n) || n<9015) return 0; return Math.min(24, n-9014); }
-export function adventDoorNobodies(d){ var out=[]; for(var n=9015;n<=XMAS_TO;n++) if(adventDoor(n)===d) out.push(n); return out; }
+export function adventDoor(n){ if(!isXmas(n) || n<9015 || n>XMAS_FIRST) return 0; return Math.min(24, n-9014); }
+export function adventDoorNobodies(d){ var out=[]; for(var n=9015;n<=XMAS_FIRST;n++) if(adventDoor(n)===d) out.push(n); return out; }
 export function doorOpensAt(d){ return Date.UTC(ADVENT_YEAR,11,d,0,0,0)-2*3600*1000; } // 00:00 in Helsinki (UTC+2 in December)
 export function xmasOpenAt(n){ var d=adventDoor(n); return d ? doorOpensAt(d) : 0; }
 export function xmasOpen(n, now){ if(!ADVENT_ON) return true; return (now==null?Date.now():now) >= xmasOpenAt(n); }
@@ -31,6 +36,9 @@ var XPAPERS=['#e8f1f0','#eef3f6','#f4e6ea','#e3eadf','#fbfaf6'];
 var XHATS=['santa','antlers','elf','santa','star','santa','elf','antlers','santa','star','santa','santa','top','top',
   'elf','star','top','antlers','santa','santa','elf','antlers','star','top','santa','elf','santa','antlers','star','elf',
   'top','santa','santa','star','antlers','elf','star','top','star','santa','santa','antlers','santa','top'];
+// Hat for a Christmas Nobody: from the hand-made list for the first 44, then picked from the number.
+function xhat(n){ var i=n-XMAS_FROM; if(i<XHATS.length) return XHATS[i]; if(isSanta(n)) return 'santa';
+  return ['santa','antlers','elf','star','top','santa','elf','star'][Math.floor(rng(n*31+7)()*8)]; }
 function rng(seed){var a=(seed*2654435761)>>>0;return function(){a=(a+0x6D2B79F5)>>>0;var t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
 function figure(seed){
   if(isSnowman(seed)) return snowman(seed);
@@ -107,7 +115,7 @@ function figure(seed){
 
   /* hair behind head */
   var hat=r()<.2?pick(['beanie','top','crown']):null;
-  if(X) hat=XHATS[seed-XMAS_FROM];
+  if(X) hat=xhat(seed);
   var hair=int(8);
   var hs='stroke="'+ink+'" stroke-width="2.6" stroke-linejoin="round"';
   if(hair===1){
@@ -304,7 +312,7 @@ function xodds(key){
     for(var n=XMAS_FROM;n<=XMAS_TO;n++){ var k;
       if(isSnowman(n)){ XC.snowman=(XC.snowman||0)+1; k='sm:'+(snowParams(n).top?'top':'beanie'); }
       else if(isSanta(n)){ XC.santasuit=(XC.santasuit||0)+1; continue; }
-      else k=XHATS[n-XMAS_FROM];
+      else k=xhat(n);
       XC[k]=(XC[k]||0)+1; } }
   return (XC[key]||0)+' of '+XN;
 }
@@ -452,4 +460,7 @@ var STORIES={
 9043:'Knows exactly where the presents are hidden. Has told nobody.',
 9044:'The last snowman. Is not sure what that means. Is staying put.'
 };
-export function storyOf(n){ return STORIES[n] || null; }
+// The first 44 Christmas Nobodies have their own story. The ones after get a line made from their number.
+var XS_A=['Has been waiting by the window since November.','Came for the Christmas party.','Wrapped one present.','Was asked to guard the tree.','Arrived with the first snow.','Has a bell. Uses it rarely.','Was found behind the gingerbread.','Knows every carol.','Brought a candle.','Was the last one on the sleigh.','Counts the days.','Hung up a sock.'];
+var XS_B=['Has not moved since.','Nobody knows who it is for.','Takes the job very seriously.','Will leave in January. Maybe.','Sings the first line only.','Is not sure what happens next.','Says it is enough.','Is waiting for someone to notice.','Keeps it to itself.','Seems happy about it.','Did not ask anyone.','Is staying for the holidays.'];
+export function storyOf(n){ if(STORIES[n]) return STORIES[n]; if(n>XMAS_FIRST && isXmas(n)){ var r=rng(n*131+5); return XS_A[Math.floor(r()*XS_A.length)]+' '+XS_B[Math.floor(r()*XS_B.length)]; } return null; }

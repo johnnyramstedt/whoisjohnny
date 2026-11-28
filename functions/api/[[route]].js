@@ -9,11 +9,11 @@
 //   NOTIFY_EMAIL      Optional. Where the note about each adoption goes (default hello@whoisjohnny.com).
 //   POLAR_API         Optional. Set to https://sandbox-api.polar.sh to test with Polar's sandbox.
 
-import { nameOf, pad, label, isXmas, XMAS_FROM, XMAS_TO, cityRow, xmasOpen, xmasOpenAt, adventDoor } from '../../assets/nobody.js';
+import { nameOf, pad, label, isXmas, XMAS_FROM, XMAS_TO, setXmasMax, cityRow, xmasOpen, xmasOpenAt, adventDoor } from '../../assets/nobody.js';
 
 const START = 50;        // Nobodies on the first shelf
-const REFILL_AT = 20;    // when this few are left...
-const LITTER = 30;       // ...this many new ones arrive
+const REFILL_AT = 20;    // when fewer than this are left (regular and Christmas, counted apart)...
+const LITTER = 20;       // ...this many new ones arrive
 const HOLD_MS = 15 * 60 * 1000; // a chosen Nobody is held for 15 minutes while paying
 const PRICE = 9;
 const FROM = 'WhoIsJohnny? <hello@whoisjohnny.com>';
@@ -63,6 +63,8 @@ export async function onRequest(ctx) {
   try {
     if (!env.NOBODIES) return json({ error: 'The KV binding NOBODIES is missing in Cloudflare.' }, 500);
     if (route === 'shelf' && request.method === 'GET') return json(await shelf(env, url, ctx));
+    // How many Nobodies exist right now (used by the nightly copy to Google Drive).
+    if (route === 'count' && request.method === 'GET') { const ix = await getIndex(env); return json({ max: ix.max, xmax: XMAS_TO }); }
     if (route === 'adopt' && request.method === 'POST') return await adopt(request, env, url, ctx);
     if (route === 'done' && request.method === 'GET') return await done(env, url, ctx);
     if (route === 'nobody' && request.method === 'GET') return await one(env, url);
@@ -86,7 +88,9 @@ function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').
 // The whole shelf and register in one KV entry, so a page view costs one read.
 async function getIndex(env) {
   const ix = await env.NOBODIES.get('index', 'json');
-  return ix || { max: START, owned: {}, holds: {} };
+  const out = ix || { max: START, owned: {}, holds: {} };
+  setXmasMax(out.xmax || XMAS_TO);
+  return out;
 }
 async function putIndex(env, ix) { await env.NOBODIES.put('index', JSON.stringify(ix)); }
 
@@ -155,8 +159,9 @@ async function shelf(env, url, ctx) {
     }
   }
 
-  // Refill: when only REFILL_AT are left, LITTER new ones arrive.
-  if (freeList(ix).length <= REFILL_AT) { ix.max += LITTER; ix.lastLitter = ix.max - LITTER + 1; changed = true; }
+  // Refill: when fewer than REFILL_AT are left, LITTER new ones arrive. The same for the Christmas ones.
+  if (freeList(ix).length < REFILL_AT) { ix.max += LITTER; ix.lastLitter = ix.max - LITTER + 1; changed = true; }
+  if (freeXmas(ix).length < REFILL_AT && XMAS_TO + LITTER <= 9999) { ix.xmax = XMAS_TO + LITTER; setXmasMax(ix.xmax); changed = true; }
   if (changed) await putIndex(env, ix);
 
   const held = Object.keys(ix.holds).map(Number).filter(n => ix.holds[n].u > now && !ix.owned[n]);
@@ -167,7 +172,7 @@ async function shelf(env, url, ctx) {
     if (g) o.at = g; // [lat, lon, country] for a city that is not in the built-in list
     return o;
   });
-  return { price: ALL_FREE ? 0 : PRICE, allFree: ALL_FREE, xmasFree: xmasFree(), xmasFreeUntil: XMAS_FREE_UNTIL, max: ix.max, newFrom: ix.lastLitter || 0, free: freeList(ix), xmas: freeXmas(ix), held, owned };
+  return { price: ALL_FREE ? 0 : PRICE, allFree: ALL_FREE, xmasFree: xmasFree(), xmasFreeUntil: XMAS_FREE_UNTIL, max: ix.max, xmax: XMAS_TO, newFrom: ix.lastLitter || 0, free: freeList(ix), xmas: freeXmas(ix), held, owned };
 }
 
 // ---------------------------------------------------------------- map places
