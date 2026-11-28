@@ -608,12 +608,13 @@ function renderWorld(){
   document.title = 'Where the Nobodies live · WhoIsJohnny?';
   $('mapImg').src = 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(MAP_SVG);
   const owned = DATA.owned, byCity = {}, countries = {};
-  owned.forEach(o=>{ byCity[o.city]=(byCity[o.city]||0)+1; const c=cityRow(o.city); if(c) countries[c[1]]=1; });
+  const place = {};
+  owned.forEach(o=>{ byCity[o.city]=(byCity[o.city]||0)+1; const c=cityRow(o.city)||(o.at&&o.at[0]!=null?[o.city,o.at[2],o.at[0],o.at[1]]:null); if(c){ place[o.city]=c; if(c[1]) countries[c[1]]=1; } });
   const nc = Object.keys(byCity).length, nk = Object.keys(countries).length;
   $('stats').textContent = owned.length ? `${owned.length} Nobod${owned.length===1?'y is':'ies are'} somebody's. In ${nc} cit${nc===1?'y':'ies'} and ${nk} countr${nk===1?'y':'ies'}.` : 'No Nobody has been adopted yet. The map is waiting.';
   const wrap=$('mapwrap'); wrap.querySelectorAll('.dot').forEach(d=>d.remove());
   Object.keys(byCity).forEach(city=>{
-    const c=cityRow(city); if(!c) return;
+    const c=place[city]; if(!c) return;
     const sz=12+Math.min(4,byCity[city]-1)*5, d=document.createElement('button');
     d.type='button'; d.className='dot'+(mapCity===city?' on':''); d.title=city+' · '+byCity[city];
     d.setAttribute('aria-label', city+', '+byCity[city]+' Nobod'+(byCity[city]===1?'y':'ies'));

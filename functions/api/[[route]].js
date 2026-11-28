@@ -9,7 +9,7 @@
 //   NOTIFY_EMAIL      Optional. Where the note about each adoption goes (default hello@whoisjohnny.com).
 //   POLAR_API         Optional. Set to https://sandbox-api.polar.sh to test with Polar's sandbox.
 
-import { nameOf, pad, label, isXmas, XMAS_FROM, XMAS_TO } from '../../assets/nobody.js';
+import { nameOf, pad, label, isXmas, XMAS_FROM, XMAS_TO, cityRow } from '../../assets/nobody.js';
 
 const START = 50;        // Nobodies on the first shelf
 const REFILL_AT = 20;    // when this few are left...
@@ -24,6 +24,7 @@ const xmasFree = () => Date.now() < XMAS_FREE_UNTIL;
 // For now every Nobody is free: no payment, no Polar. Set to false to bring payment back.
 const ALL_FREE = true;
 const FREE_PER_EMAIL = 0; // Most Nobodies one email can take in all (for itself or as gifts). 0 = no limit.
+const PER_IP_HOUR = 10;   // Most free Nobodies one IP address can take in an hour. 0 = no limit.
 
 export async function onRequest(ctx) {
   const { request, env } = ctx;
@@ -129,8 +130,45 @@ async function shelf(env, url, ctx) {
   if (changed) await putIndex(env, ix);
 
   const held = Object.keys(ix.holds).map(Number).filter(n => ix.holds[n].u > now && !ix.owned[n]);
-  const owned = Object.keys(ix.owned).map(Number).map(n => ({ no: n, owner: ix.owned[n].o, city: ix.owned[n].c, since: ix.owned[n].s }));
+  const geo = await placeCities(env, Object.values(ix.owned).map(o => o.c));
+  const owned = Object.keys(ix.owned).map(Number).map(n => {
+    const o = { no: n, owner: ix.owned[n].o, city: ix.owned[n].c, since: ix.owned[n].s };
+    const g = geo[String(o.city).trim().toLowerCase()];
+    if (g) o.at = g; // [lat, lon, country] for a city that is not in the built-in list
+    return o;
+  });
   return { price: ALL_FREE ? 0 : PRICE, allFree: ALL_FREE, xmasFree: xmasFree(), xmasFreeUntil: XMAS_FREE_UNTIL, max: ix.max, newFrom: ix.lastLitter || 0, free: freeList(ix), xmas: freeXmas(ix), held, owned };
+}
+
+// ---------------------------------------------------------------- map places
+// Cities that are not in the built-in list are looked up once (Open-Meteo, free, no key)
+// and remembered in KV under 'geo', so every adopted Nobody gets a dot on the world map.
+async function placeCities(env, cities) {
+  const geo = await env.NOBODIES.get('geo', 'json') || {};
+  let looked = 0, changed = false;
+  for (const city of new Set(cities)) {
+    const k = String(city || '').trim().toLowerCase();
+    if (!k || cityRow(city) || k in geo || looked >= 5) continue;
+    looked++;
+    const g = await geocode(city).catch(() => undefined);
+    if (g === undefined) continue; // the lookup failed: try again next time
+    geo[k] = g || 0; changed = true;  // 0 = no such place found
+  }
+  if (changed) await env.NOBODIES.put('geo', JSON.stringify(geo));
+  return geo;
+}
+
+async function geocode(city) {
+  // "Bracebridge, Ontario" -> look up "Bracebridge", prefer the result in Ontario.
+  const parts = String(city).split(',').map(x => x.trim()).filter(Boolean);
+  if (!parts.length) return null;
+  const r = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=10&language=en&format=json&name=' + encodeURIComponent(parts[0]));
+  if (!r.ok) return undefined;
+  const list = (await r.json()).results || [];
+  if (!list.length) return null;
+  const hint = parts.slice(1).join(' ').toLowerCase();
+  const pick = (hint && list.find(x => [x.admin1, x.country, x.country_code].some(v => v && hint.includes(String(v).toLowerCase())))) || list[0];
+  return [Math.round(pick.latitude * 100) / 100, Math.round(pick.longitude * 100) / 100, pick.country || ''];
 }
 
 // ---------------------------------------------------------------- adopt
@@ -162,6 +200,11 @@ async function adopt(request, env, url, ctx) {
   if (ALL_FREE || (xm && xmasFree())) {
     const email = clean(body.email, 120).toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: 'Please give your email, so we can send you the link.' }, 400);
+    // One IP address can take at most PER_IP_HOUR free Nobodies in an hour, so no script can empty the shelf.
+    const ip = request.headers.get('CF-Connecting-IP') || '';
+    const rlKey = 'rl:' + ip + ':' + Math.floor(Date.now() / 3600000);
+    const rl = ip && PER_IP_HOUR ? parseInt(await env.NOBODIES.get(rlKey) || '0', 10) : 0;
+    if (ip && PER_IP_HOUR && rl >= PER_IP_HOUR) return json({ error: 'That is ' + PER_IP_HOUR + ' Nobodies in one hour. Please come back in a while. They will still be here.' }, 429);
     // The count per email is kept either way. With FREE_PER_EMAIL set, one email can take at most that many in all: for itself or as gifts,
     // regular or Christmas. A Christmas Nobody taken before this rule (key xfree:) counts too.
     const got = await env.NOBODIES.get('free:' + email, 'json') || {};
@@ -172,6 +215,7 @@ async function adopt(request, env, url, ctx) {
     const r = await finalize(env, co, ix);
     await putIndex(env, ix);
     await env.NOBODIES.put('free:' + email, JSON.stringify({ n: count + 1, x: 1, t: Date.now() }));
+    if (ip && PER_IP_HOUR) await env.NOBODIES.put(rlKey, String(rl + 1), { expirationTtl: 7200 });
     if (ctx) ctx.waitUntil(deliver(env, co, r, url.origin));
     return json({ ok: true, no, key: r.key });
   }
