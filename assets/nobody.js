@@ -7,15 +7,18 @@ var BODIES=['#a86a3d','#c93c2b','#222222','#e98c7b','#e8832a','#2f9e5b','#2f4fd0
 var HAIRC=['#1a1a1a','#6b4226','#e8832a','#18a3a3','#f08fb0','#f3d34a','#c93c2b','#2f4fd0'];
 var PAPERS=['#fbfaf6','#f6efe0','#e8f1f0','#f4e6ea','#ece9f6','#fdf3c8','#e3eadf'];
 var UID=0;
-// Christmas Nobodies: numbers 9001-9010, shown as "X-mas 001" and so on.
-export var XMAS_FROM=9001, XMAS_TO=9014;
-// 9011-9012 are dressed as Santa, 9013-9014 are snowmen.
-export function isSanta(n){ return n===9011||n===9012; }
-export function isSnowman(n){ return n===9013||n===9014; }
+// Christmas Nobodies: numbers 9001-9044, shown as "X-mas 001" and so on.
+export var XMAS_FROM=9001, XMAS_TO=9044;
+// Some are dressed as Santa, some are snowmen.
+var SANTAS=[9011,9012,9020,9027,9034,9041], SNOWMEN=[9013,9014,9017,9024,9031,9038,9044];
+export function isSanta(n){ return SANTAS.indexOf(n)>=0; }
+export function isSnowman(n){ return SNOWMEN.indexOf(n)>=0; }
 export function isXmas(n){ return n>=XMAS_FROM && n<=XMAS_TO; }
 var XBODIES=['#c93c2b','#2f7a3f','#b8262b','#1f5c33','#ffffff','#c93c2b','#2f7a3f'];
 var XPAPERS=['#e8f1f0','#eef3f6','#f4e6ea','#e3eadf','#fbfaf6'];
-var XHATS=['santa','antlers','elf','santa','star','santa','elf','antlers','santa','star','santa','santa','top','top'];
+var XHATS=['santa','antlers','elf','santa','star','santa','elf','antlers','santa','star','santa','santa','top','top',
+  'elf','star','top','antlers','santa','santa','elf','antlers','star','top','santa','elf','santa','antlers','star','elf',
+  'top','santa','santa','star','antlers','elf','star','top','star','santa','santa','antlers','santa','top'];
 function rng(seed){var a=(seed*2654435761)>>>0;return function(){a=(a+0x6D2B79F5)>>>0;var t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
 function figure(seed){
   if(isSnowman(seed)) return snowman(seed);
@@ -214,17 +217,27 @@ function figure(seed){
 }
 
 
+// Looks of each snowman. The first two are fixed; the rest are picked from the number.
+function snowParams(seed){
+  if(seed===9013) return {top:1,coal:1,smile:1,up:1,scarf:'#c93c2b',band:'#c93c2b',paper:'#e8f1f0'};
+  if(seed===9014) return {top:0,coal:0,smile:0,up:0,scarf:'#2f4fd0',paper:'#eef3f6'};
+  var r=rng(seed*97+3), pk=function(a){return a[Math.floor(r()*a.length)]};
+  var top=r()<.5, coal=r()<.5, smile=r()<.6, up=r()<.5;
+  var scarf=pk(['#c93c2b','#2f4fd0','#2f7a3f','#f3d34a','#e8832a','#8a4fc2']);
+  return {top:top,coal:coal,smile:smile,up:up,scarf:scarf,band:scarf==='#f3d34a'?'#c93c2b':scarf,paper:pk(XPAPERS)};
+}
+
 // A snowman: three snowballs, coal eyes, a carrot nose, a top hat, a scarf, stick arms.
 function snowman(seed){
   var xr=rng(seed*31+7), ink='#1a1a1a', W='#ffffff';
-  var scarf=seed===9013?'#c93c2b':'#2f4fd0', paper=seed===9013?'#e8f1f0':'#eef3f6';
+  var P=snowParams(seed), scarf=P.scarf, paper=P.paper;
   var s='<svg viewBox="0 0 200 266" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Digital figure">';
   s+='<g transform="translate(9 22) scale(.91)">';
   for(var sn=0;sn<26;sn++) s+='<circle cx="'+(xr()*200).toFixed(1)+'" cy="'+(xr()*262).toFixed(1)+'" r="'+(1.6+xr()*2.6).toFixed(1)+'" fill="#ffffff" stroke="#b9c7d0" stroke-width="1"/>';
   var st='stroke="'+ink+'" stroke-width="3"';
   /* stick arms */
   var aS='stroke="#7a4a26" stroke-width="5" stroke-linecap="round" fill="none"';
-  if(seed===9013) s+='<path d="M62 150 L22 128 M36 136 L30 118 M138 150 L178 128 M164 136 L170 118" '+aS+'/>';
+  if(P.up) s+='<path d="M62 150 L22 128 M36 136 L30 118 M138 150 L178 128 M164 136 L170 118" '+aS+'/>';
   else s+='<path d="M62 152 L24 170 M38 163 L26 152 M138 150 L176 112 M160 128 L176 128" '+aS+'/>';
   /* snowballs */
   s+='<ellipse cx="100" cy="214" rx="56" ry="44" fill="'+W+'" '+st+'/>';
@@ -235,16 +248,16 @@ function snowman(seed){
   /* scarf */
   s+='<rect x="64" y="112" width="72" height="14" rx="6" fill="'+scarf+'" '+st+' stroke-linejoin="round"/><path d="M118 122 l4 36 l13 -2 l-5 -34 Z" fill="'+scarf+'" '+st+' stroke-linejoin="round"/>';
   /* face */
-  if(seed===9013){ s+='<circle cx="88" cy="80" r="4.6" fill="'+ink+'"/><circle cx="112" cy="80" r="4.6" fill="'+ink+'"/>'; }
+  if(P.coal){ s+='<circle cx="88" cy="80" r="4.6" fill="'+ink+'"/><circle cx="112" cy="80" r="4.6" fill="'+ink+'"/>'; }
   else { s+='<circle cx="88" cy="80" r="8" fill="#fff" stroke="'+ink+'" stroke-width="2.4"/><circle cx="90" cy="81" r="3.6" fill="'+ink+'"/><circle cx="112" cy="80" r="8" fill="#fff" stroke="'+ink+'" stroke-width="2.4"/><circle cx="114" cy="81" r="3.6" fill="'+ink+'"/>'; }
   s+='<polygon points="100,88 132,95 100,98" fill="#e8832a" stroke="'+ink+'" stroke-width="2.4" stroke-linejoin="round"/>';
-  if(seed===9013) [84,92,100,108,116].forEach(function(x,i){ s+='<circle cx="'+x+'" cy="'+(106+Math.abs(i-2)*-1.6+3).toFixed(1)+'" r="2.4" fill="'+ink+'"/>'; });
+  if(P.smile) [84,92,100,108,116].forEach(function(x,i){ s+='<circle cx="'+x+'" cy="'+(106+Math.abs(i-2)*-1.6+3).toFixed(1)+'" r="2.4" fill="'+ink+'"/>'; });
   else s+='<path d="M88 108 L112 107" stroke="'+ink+'" stroke-width="3.2" stroke-linecap="round"/>';
   /* hat */
-  if(seed===9013) s+='<rect x="76" y="20" width="48" height="40" fill="#1a1a1a" '+st+'/><rect x="76" y="50" width="48" height="8" fill="#c93c2b"/><rect x="62" y="56" width="76" height="9" rx="3" fill="#1a1a1a" '+st+'/>';
+  if(P.top) s+='<rect x="76" y="20" width="48" height="40" fill="#1a1a1a" '+st+'/><rect x="76" y="50" width="48" height="8" fill="'+P.band+'"/><rect x="62" y="56" width="76" height="9" rx="3" fill="#1a1a1a" '+st+'/>';
   else s+='<path d="M68 68 Q 70 30 100 28 Q 130 30 132 68 Z" fill="'+scarf+'" '+st+' stroke-linejoin="round"/><rect x="64" y="60" width="72" height="12" fill="'+scarf+'" '+st+'/><circle cx="100" cy="26" r="8" fill="#fff" stroke="'+ink+'" stroke-width="2.6"/>';
   s+='</g></svg>';
-  return {svg:s,paper:paper,traits:{hat:seed===9013?'top':'beanie',eyes:seed===9013?3:0,hair:0,body:2,glasses:false,snowman:true}};
+  return {svg:s,paper:paper,traits:{hat:P.top?'top':'beanie',eyes:P.coal?3:0,hair:0,body:2,glasses:false,snowman:true}};
 }
 
 // ---- Names ---------------------------------------------------------------
@@ -273,13 +286,22 @@ export function label(n){ return isXmas(n) ? 'X-mas '+pad(n-XMAS_FROM+1) : 'No. 
 var RAR={"h:Mohawk":10,"e:Sleepy eyes":6,"e:Odd eyes":6,"h:Bowl cut":10,"h:Top hat":14,"h:Bristles":10,"e:Cyclops":6,"h:Bald":10,"e:Two eyes":6,"h:Long hair":11,"e:Dot eyes":6,"g:Glasses":6,"h:Spikes":10,"h:Beanie":15,"h:Curls":10,"e:Three eyes":6,"h:Crown":14,"h:Curl":10};
 var HAIRN=['Bald','Spikes','Long hair','Curls','Bowl cut','Curl','Mohawk','Bristles'];
 var HATN={crown:'Crown',top:'Top hat',beanie:'Beanie',santa:'Santa hat',elf:'Elf hat',antlers:'Antlers',star:'Star'};
-var XODDS={santa:'4 of 14',elf:'2 of 14',antlers:'2 of 14',star:'2 of 14'};
+var XN=0, XC=null;
+function xodds(key){
+  if(!XC){ XC={}; XN=XMAS_TO-XMAS_FROM+1;
+    for(var n=XMAS_FROM;n<=XMAS_TO;n++){ var k;
+      if(isSnowman(n)){ XC.snowman=(XC.snowman||0)+1; k='sm:'+(snowParams(n).top?'top':'beanie'); }
+      else if(isSanta(n)){ XC.santasuit=(XC.santasuit||0)+1; continue; }
+      else k=XHATS[n-XMAS_FROM];
+      XC[k]=(XC[k]||0)+1; } }
+  return (XC[key]||0)+' of '+XN;
+}
 var EYEN=['Two eyes','Cyclops','Three eyes','Dot eyes','Sleepy eyes','Odd eyes'];
 export function traitsOf(n){
   var t=figure(n).traits, h=t.hat?HATN[t.hat]:HAIRN[t.hair];
-  if(isSnowman(n)) return [{label:'Christmas edition',text:'1 of 14'},{label:'Snowman',text:'2 of 14'},{label:h,text:'1 of 14'}];
-  if(isSanta(n)) return [{label:'Christmas edition',text:'1 of 14'},{label:'Santa suit',text:'2 of 14'},{label:EYEN[t.eyes],odds:RAR['e:'+EYEN[t.eyes]]}];
-  if(isXmas(n)){ var xo=[{label:'Christmas edition',text:'1 of 14'},{label:h,text:XODDS[t.hat]},{label:EYEN[t.eyes],odds:RAR['e:'+EYEN[t.eyes]]}]; if(t.glasses) xo.push({label:'Glasses',odds:RAR['g:Glasses']}); return xo; }
+  if(isSnowman(n)) return [{label:'Christmas edition',text:'1 of '+(XMAS_TO-XMAS_FROM+1)},{label:'Snowman',text:xodds('snowman')},{label:h,text:xodds('sm:'+t.hat)}];
+  if(isSanta(n)) return [{label:'Christmas edition',text:'1 of '+(XMAS_TO-XMAS_FROM+1)},{label:'Santa suit',text:xodds('santasuit')},{label:EYEN[t.eyes],odds:RAR['e:'+EYEN[t.eyes]]}];
+  if(isXmas(n)){ var xo=[{label:'Christmas edition',text:'1 of '+(XMAS_TO-XMAS_FROM+1)},{label:h,text:xodds(t.hat)},{label:EYEN[t.eyes],odds:RAR['e:'+EYEN[t.eyes]]}]; if(t.glasses) xo.push({label:'Glasses',odds:RAR['g:Glasses']}); return xo; }
   var out=[{label:h,odds:RAR['h:'+h]},{label:EYEN[t.eyes],odds:RAR['e:'+EYEN[t.eyes]]}];
   if(t.glasses) out.push({label:'Glasses',odds:RAR['g:Glasses']});
   return out;
@@ -366,6 +388,36 @@ var STORIES={
 9011:'Got the suit for one party in 2019. Has not found a reason to take it off.',
 9012:'Is not Santa. Has stopped saying so. It only made the children sadder.',
 9013:'Built on a Tuesday. Expects to leave in April. Has made no other plans.',
-9014:'Wears a hat in case it gets cold. It has never once been warm.'
+9014:'Wears a hat in case it gets cold. It has never once been warm.',
+9015:'Wraps presents for a living. Has never been told what is inside.',
+9016:'Hangs the star every year. Nobody has ever asked who takes it down.',
+9017:'Stands in the same garden as last year. Is not the same snowman. Does not mention it.',
+9018:'Has antlers. Has been asked to pull a sleigh. Declined politely.',
+9019:'Arrived early for Christmas. Is still waiting.',
+9020:'Wears the suit on weekdays too. Finds it saves time.',
+9021:'Counts the days in the calendar. Ate the chocolate on the first one.',
+9022:'Sings carols alone. Knows only the first verse of each.',
+9023:'Is the tallest one on the tree. Has not been told it is the top.',
+9024:'Was given a carrot. Has been looking after it.',
+9025:'Has been on the nice list for nine years. Would like to see the other list once.',
+9026:'Makes toys. Has not finished one. Is very close.',
+9027:'Says ho ho ho quietly, in case it disturbs anyone.',
+9028:'Wears antlers to parties. Is never invited to parties.',
+9029:'Shines brightest at night. Is mostly awake during the day.',
+9030:'Does not melt in the sun. Has not been tested.',
+9031:'Was built by a family. Is now in the neighbours garden. Nobody saw it move.',
+9032:'Checks the chimney every evening. Has not found anything.',
+9033:'Delivers letters to the North Pole. Has read none of them.',
+9034:'Is sure the beard is real. Will not say more.',
+9035:'Sat on the roof all night. Saw nothing. Is going back tonight.',
+9036:'Wears the star on Sundays. The rest of the week it is in a drawer.',
+9037:'Was an elf for one season. Still has the hat. Still has the shoes.',
+9038:'Stands very still. People think this is because it is a snowman.',
+9039:'Leaves milk out for someone. Drinks it in the morning.',
+9040:'Opened one present early. Has wrapped it again. Feels fine about it.',
+9041:'Has a list. Has checked it twice. Is checking it a third time.',
+9042:'Pulls the sleigh in practice. There is no sleigh yet.',
+9043:'Knows exactly where the presents are hidden. Has told nobody.',
+9044:'The last snowman. Is not sure what that means. Is staying put.'
 };
 export function storyOf(n){ return STORIES[n] || null; }
