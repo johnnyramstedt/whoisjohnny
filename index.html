@@ -245,7 +245,7 @@ footer a{color:var(--muted)}
       <div class="xhead">
         <div class="kick" id="xKick">CHRISTMAS EDITION</div>
         <h2>Forty-four Christmas Nobodies.</h2>
-        <p>Fourteen are here already. From 1 December a new one comes out from behind a door of the calendar every day, and on Christmas Eve the last seven come out together. Six of them dressed as Santa, seven of them snowmen. There will be no more after these. Keep one, or give one as the least necessary present under the tree. <span class="price" id="xPrice">Free</span>.</p>
+        <p>Only forty-four, six of them dressed as Santa and seven of them snowmen. There will be no more after these. Keep one, or give one as the least necessary present under the tree. <span class="price" id="xPrice">Free</span>.</p>
       </div>
       <div class="advent" id="advent"></div>
       <div class="xgrid" id="xgrid"></div>
@@ -402,7 +402,7 @@ footer a{color:var(--muted)}
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script type="module">
-import { nobody, traitsOf, pad, CITIES, cityRow, cityLabel, MAP_SVG, storyOf, XMAS_FROM, XMAS_TO, xmasOpen, adventDoor, adventDoorNobodies, doorOpensAt } from '/assets/nobody.js';
+import { nobody, traitsOf, pad, CITIES, cityRow, cityLabel, MAP_SVG, storyOf, XMAS_FROM, XMAS_TO, xmasOpen, adventDoor, adventDoorNobodies, doorOpensAt, ADVENT_ON } from '/assets/nobody.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -471,6 +471,8 @@ function renderShelf(){
 
 // The advent calendar: 24 doors. A door opens at midnight Helsinki time on its day.
 function renderAdvent(xOwned){
+  if (!ADVENT_ON){ $('advent').innerHTML=''; $('advent').hidden=true; return; }
+  $('advent').hidden=false;
   const now = Date.now();
   let today = 0; for (let d=1; d<=24; d++) if (now >= doorOpensAt(d)) today = d;
   const doors = [];
