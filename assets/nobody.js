@@ -14,6 +14,16 @@ var SANTAS=[9011,9012,9020,9027,9034,9041], SNOWMEN=[9013,9014,9017,9024,9031,90
 export function isSanta(n){ return SANTAS.indexOf(n)>=0; }
 export function isSnowman(n){ return SNOWMEN.indexOf(n)>=0; }
 export function isXmas(n){ return n>=XMAS_FROM && n<=XMAS_TO; }
+
+// ---- Advent calendar --------------------------------------------------------
+// X-mas 001-014 are out already. From 1 December one more opens every day at midnight Helsinki time:
+// door 1 = X-mas 015 ... door 23 = X-mas 037, and on Christmas Eve (door 24) the last seven come together.
+export var ADVENT_YEAR=2026;
+export function adventDoor(n){ if(!isXmas(n) || n<9015) return 0; return Math.min(24, n-9014); }
+export function adventDoorNobodies(d){ var out=[]; for(var n=9015;n<=XMAS_TO;n++) if(adventDoor(n)===d) out.push(n); return out; }
+export function doorOpensAt(d){ return Date.UTC(ADVENT_YEAR,11,d,0,0,0)-2*3600*1000; } // 00:00 in Helsinki (UTC+2 in December)
+export function xmasOpenAt(n){ var d=adventDoor(n); return d ? doorOpensAt(d) : 0; }
+export function xmasOpen(n, now){ return (now==null?Date.now():now) >= xmasOpenAt(n); }
 var XBODIES=['#c93c2b','#2f7a3f','#b8262b','#1f5c33','#ffffff','#c93c2b','#2f7a3f'];
 var XPAPERS=['#e8f1f0','#eef3f6','#f4e6ea','#e3eadf','#fbfaf6'];
 var XHATS=['santa','antlers','elf','santa','star','santa','elf','antlers','santa','star','santa','santa','top','top',

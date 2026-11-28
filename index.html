@@ -96,6 +96,28 @@ h2.sec{font-size:clamp(28px,3.4vw,40px);letter-spacing:-.03em;line-height:1.05;m
 .xcard.gone{opacity:.75}
 .xmore{border:2px dashed #b9cbb9;border-radius:6px;padding:18px;justify-content:center;min-height:120px}
 .xcard .tag{position:absolute;top:10px;left:10px;font-size:11px;font-weight:600;letter-spacing:.08em;padding:4px 8px;background:#c93c2b;color:#fff;border-radius:999px}
+
+.advent{margin:0 0 48px}
+.advent .ahead{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin:0 0 16px}
+.advent .ahead b{font-size:24px;letter-spacing:-.02em}
+.advent .ahead span{color:#dfe8de;font-size:16px}
+.doors{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.door{position:relative;aspect-ratio:3/4;border:2px solid #151515;border-radius:8px;background:#c93c2b;color:#fbfaf6;text-decoration:none;display:flex;flex-direction:column;justify-content:space-between;padding:10px;overflow:hidden;box-shadow:4px 4px 0 #151515}
+.door .d{font-size:clamp(28px,4vw,48px);font-weight:600;line-height:.9;letter-spacing:-.04em}
+.door .when{font-size:12px;letter-spacing:.06em;opacity:.85}
+.door.shut{cursor:default;background-image:linear-gradient(90deg,transparent 46%,#f3d34a 46%,#f3d34a 54%,transparent 54%),linear-gradient(0deg,transparent 46%,#f3d34a 46%,#f3d34a 54%,transparent 54%)}
+.door.shut .d{background:#c93c2b;align-self:flex-start;padding:0 6px 2px 0}
+.door.open{background:#fbfaf6;color:#151515;padding:0}
+.door.open img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.door.open .d{position:relative;font-size:18px;padding:6px 8px;align-self:flex-start;background:#fbfaf6;border-right:2px solid #151515;border-bottom:2px solid #151515;border-bottom-right-radius:6px}
+.door.open .nm{position:relative;font-size:13px;font-weight:600;padding:4px 8px;background:#fbfaf6cc}
+.door.today{outline:4px solid #f3d34a;outline-offset:3px}
+.door.today .ttag{position:absolute;top:6px;right:6px;z-index:1;background:#f3d34a;color:#151515;font-size:11px;font-weight:600;letter-spacing:.08em;padding:2px 6px;border-radius:4px}
+.door.gone{opacity:.55}
+.door:not(.shut):hover{transform:translateY(-3px)}
+@media (max-width:700px){.doors{grid-template-columns:repeat(4,1fr);gap:10px}}
+.mystery{aspect-ratio:200/266;border:2px solid var(--ink);border-radius:12px;background:#c93c2b;background-image:linear-gradient(90deg,transparent 45%,#f3d34a 45%,#f3d34a 55%,transparent 55%),linear-gradient(0deg,transparent 45%,#f3d34a 45%,#f3d34a 55%,transparent 55%);display:flex;align-items:center;justify-content:center;color:#fbfaf6;font-size:120px;font-weight:600;letter-spacing:-.05em}
+.mystery span{background:#c93c2b;padding:0 18px;border:2px solid var(--ink);border-radius:10px}
 @media (max-width:420px){.xgrid{grid-template-columns:1fr 1fr;gap:22px 12px}.xcard .story{font-size:13px}}
 .howto{max-width:520px;border-top:0;padding:4px 0 0}
 .howto summary{font-size:16px}
@@ -223,8 +245,9 @@ footer a{color:var(--muted)}
       <div class="xhead">
         <div class="kick" id="xKick">CHRISTMAS EDITION</div>
         <h2>Forty-four Christmas Nobodies.</h2>
-        <p>Only forty-four, six of them dressed as Santa and seven of them snowmen. There will be no more after these. Keep one, or give one as the least necessary present under the tree. With pictures for the phone and posters to print. <span class="price" id="xPrice">Free</span>.</p>
+        <p>Fourteen are here already. From 1 December a new one comes out from behind a door of the calendar every day, and on Christmas Eve the last seven come out together. Six of them dressed as Santa, seven of them snowmen. There will be no more after these. Keep one, or give one as the least necessary present under the tree. <span class="price" id="xPrice">Free</span>.</p>
       </div>
+      <div class="advent" id="advent"></div>
       <div class="xgrid" id="xgrid"></div>
     </div></section>
     <div class="wrap"><a class="out" href="/world" data-link id="outStrip"><span id="outText">The first Nobodies are leaving the shelf.</span> <b>See the map →</b></a></div>
@@ -379,7 +402,7 @@ footer a{color:var(--muted)}
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script type="module">
-import { nobody, traitsOf, pad, CITIES, cityRow, cityLabel, MAP_SVG, storyOf, XMAS_FROM, XMAS_TO } from '/assets/nobody.js';
+import { nobody, traitsOf, pad, CITIES, cityRow, cityLabel, MAP_SVG, storyOf, XMAS_FROM, XMAS_TO, xmasOpen, adventDoor, adventDoorNobodies, doorOpensAt } from '/assets/nobody.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -430,13 +453,14 @@ function renderShelf(){
   const one = pick.map((n,i)=>{ const b=nobody(n); return `<a href="/no/${b.num}" data-link aria-label="${esc(b.name)}, ${b.label}"><div class="hop" style="animation-delay:${(-(i*2.3)%9).toFixed(1)}s"><div class="walker" style="animation-delay:${(-(i*.37)%.9).toFixed(2)}s;animation-duration:${(.8+(n%5)*.08).toFixed(2)}s"><img src="${b.src}" alt=""></div></div></a>`; }).join('');
   $('parade').innerHTML = one+one;
   const xFree = new Set(DATA.xmas||[]), xOwned = {}; DATA.owned.forEach(o=>xOwned[o.no]=o);
-  const xs=[]; for(let i=XMAS_FROM;i<=XMAS_TO;i++) if(!xOwned[i]) xs.push(i);
+  const xs=[]; for(let i=XMAS_FROM;i<=XMAS_TO;i++) if(!xOwned[i] && xmasOpen(i)) xs.push(i);
+  renderAdvent(xOwned);
   $('xgrid').innerHTML = xs.map(n=>{
     const b=nobody(n), o=xOwned[n], free=xFree.has(n);
     const right = o ? 'Lives in '+esc(o.city) : free ? (DATA.allFree||DATA.xmasFree?'Free':'€'+DATA.price) : 'Being adopted';
     return `<a class="xcard${o?' gone':''}" href="/no/${b.num}" data-link><div class="pic" style="background:${b.paper}"><img src="${b.src}" alt="${esc(b.name)}, ${b.label}" loading="lazy">${o?'<span class="tag">ADOPTED</span>':''}</div><div class="cap"><span><b>${esc(b.name)}</b> <span class="muted">${b.label}</span></span><span class="muted">${right}</span></div><div class="story">${esc(storyOf(n))}</div></a>`;
   }).join('');
-  const xGone = XMAS_TO-XMAS_FROM+1-xs.length;
+  let xGone = 0; for(let i=XMAS_FROM;i<=XMAS_TO;i++) if(xOwned[i]) xGone++;
   if (xGone) $('xgrid').insertAdjacentHTML('beforeend', `<a class="xcard xmore" href="/adopted" data-link><div class="cap"><span><b>${xGone} already adopted →</b></span></div><div class="story">See the Christmas Nobodies that have found a home.</div></a>`);
   const own = DATA.owned, nc = new Set(own.map(o=>cityLabel(o.city).toLowerCase())).size;
   $('outText').textContent = own.length ? `${own.length} Nobod${own.length===1?'y lives':'ies live'} out in the world, in ${nc} cit${nc===1?'y':'ies'}.` : 'The first Nobodies are about to leave the shelf.';
@@ -445,7 +469,30 @@ function renderShelf(){
   if (location.hash) { const t=document.querySelector(location.hash); if (t) t.scrollIntoView(); }
 }
 
+// The advent calendar: 24 doors. A door opens at midnight Helsinki time on its day.
+function renderAdvent(xOwned){
+  const now = Date.now();
+  let today = 0; for (let d=1; d<=24; d++) if (now >= doorOpensAt(d)) today = d;
+  const doors = [];
+  for (let d=1; d<=24; d++){
+    const ns = adventDoorNobodies(d), open = now >= doorOpensAt(d), eve = d===24;
+    if (!open){ doors.push(`<div class="door shut${eve?' eve':''}" aria-label="Door ${d}, opens ${d} December"><span class="d">${d}</span><span class="when">${eve?'24 DEC · SEVEN':d+' DEC'}</span></div>`); continue; }
+    const b = nobody(ns[0]), all = ns.every(x=>xOwned[x]);
+    const nm = ns.length>1 ? ns.length+' Nobodies' : esc(b.name)+(xOwned[ns[0]]?' · adopted':'');
+    doors.push(`<a class="door open${d===today?' today':''}${eve?' eve':''}${all?' gone':''}" href="${ns.length>1?'#xgrid':'/no/'+b.num}" ${ns.length>1?'':'data-link'} style="background:${b.paper}" aria-label="Door ${d}: ${esc(nm)}"><img src="${b.src}" alt=""><span class="d">${d}</span>${d===today?'<span class="ttag">TODAY</span>':''}<span class="nm">${nm}</span></a>`);
+  }
+  const t = today ? `Door ${today} is open.${today<24?' The next one opens at midnight.':' Merry Christmas.'}` : 'The first door opens on 1 December.';
+  $('advent').innerHTML = `<div class="ahead"><b>The advent calendar</b><span>${t}</span></div><div class="doors">${doors.join('')}</div>`;
+}
+
 async function renderItem(n, key, isNew){
+  if (n>=XMAS_FROM && n<=XMAS_TO && !xmasOpen(n) && !(DATA.owned||[]).some(o=>o.no===n)){
+    show('vItem');
+    const d = adventDoor(n);
+    document.title = 'Door '+d+' · WhoIsJohnny?';
+    $('item').innerHTML = `<div class="item"><div class="mystery"><span>${d}</span></div><div class="side"><a class="back" href="/#xmas" data-link>← The advent calendar</a><div class="kicker">X-mas ${pad(n-XMAS_FROM+1)} · Door ${d}</div><h1 class="name">Not yet.</h1><p class="line">${d===24?'Behind the last door. It comes out on Christmas Eve, together with six others.':'Behind door '+d+' of the advent calendar. It comes out on '+d+' December, at midnight in Helsinki.'} Nobody has seen it. It has not seen anybody either.</p></div></div>`;
+    return;
+  }
   show('vItem');
   const b = nobody(n);
   document.title = b.name+', '+b.label+' · WhoIsJohnny?';
@@ -472,8 +519,10 @@ async function renderItem(n, key, isNew){
         const link = location.origin+'/no/'+b.num+'?key='+encodeURIComponent(key);
         intro = `<p style="margin:0;font-size:17px;max-width:480px">${info.toSent ? 'We are emailing '+esc(b.name)+' to them now, and sent you a copy. Want to tell them yourself too? Here is the link.' : 'Send them this link on WhatsApp, in a message, a card or a text. Whoever has the link has '+esc(b.name)+'. We also emailed it to you.'}</p>
           <div class="linkrow"><input id="giftLink" readonly value="${esc(link)}"><button class="btn2" type="button" id="copyLink">Copy link</button>${navigator.share?'<button class="btn2" type="button" id="shareLink">Share</button>':''}</div>
-          <div class="linkrow" style="margin-top:4px"><a class="btn2 wa" target="_blank" rel="noopener" href="${waLink('I got you a Nobody. Meet '+b.name+', '+b.label+'. It exists only once, and now it is yours: '+link)}">${WA_ICON}Send on WhatsApp</a></div>`;
+          <div class="linkrow" style="margin-top:4px"><a class="btn2 wa" target="_blank" rel="noopener" href="${waLink('I got you a Nobody. Meet '+b.name+', '+b.label+'. It exists only once, and now it is yours: '+link)}">${WA_ICON}Send on WhatsApp</a><button class="btn2" type="button" id="cardBtn2">Christmas card to print</button></div>
+          <div class="hint" style="margin-top:2px">The card is a PDF: print it on A4, fold it in half, write inside. The code on the back opens ${esc(b.name)}, so the card itself is the gift.</div>`;
         setTimeout(()=>{
+          $('cardBtn2').onclick=async()=>{ const bt=$('cardBtn2'); bt.disabled=true; bt.textContent='Making…'; try{ await saveCard(n, {to:info.owner, from:info.from, note:info.note, link}); } catch(e){ console.error(e); toast('Could not make the card. Try again.'); } bt.disabled=false; bt.textContent='Christmas card to print'; };
           $('copyLink').onclick=async()=>{ try{ await navigator.clipboard.writeText(link); toast('Link copied.'); }catch(e){ $('giftLink').select(); document.execCommand('copy'); toast('Link copied.'); } };
           if ($('shareLink')) $('shareLink').onclick=()=>navigator.share({title:'A Nobody for you', text:(info.from&&info.from!=='Somebody'?info.from+' gave you a Nobody.':'Somebody gave you a Nobody.'), url:link}).catch(()=>{});
         });
@@ -488,7 +537,8 @@ async function renderItem(n, key, isNew){
       if (info.gift) html = `<div class="giftnote"><span class="from">A GIFT FROM ${esc((info.from||'Somebody').toUpperCase())}</span>${info.note?'“'+esc(info.note)+'”':'No note. It speaks for itself. It does not speak.'}</div>` + html;
       html += intro + `<div class="sharebox"><img id="shareImg" alt="Your share picture"><div><div class="label">SHOW IT OFF</div><p style="margin:0 0 12px;font-size:16px">A ready picture that says ${esc(b.name)} is yours, and where it lives. Post it, send it, set it as your story. The link in it is public, your own link stays private.</p><div class="linkrow" style="margin:0"><button class="btn2" type="button" id="shareCard">${matchMedia('(pointer:coarse)').matches?'Share':'Save'} picture</button><button class="btn2" type="button" id="copyPublic">Copy public link</button><a class="btn2 wa" target="_blank" rel="noopener" href="${waLink('Meet '+b.name+', '+b.label+'. '+(info.gift?'Somebody gave me a Nobody':'I adopted a Nobody')+'. It lives in '+info.city+' now: '+location.origin+'/no/'+b.num)}">${WA_ICON}WhatsApp</a></div></div></div><div class="dl">${FORMATS.map(f=>`<div><div><b>${f[1]}</b><span>${f[2]} · ${f[3]} × ${f[4]} · PNG</span></div><button class="btn2" type="button" data-fmt="${f[0]}">Save</button></div>`).join('')}
         <div><div><b>Poster A4</b><span>21 × 29.7 cm / 8.3 × 11.7 in · PDF · to print and hang up</span></div><button class="btn2" type="button" id="posterBtn">Save</button></div>
-        <div><div><b>Poster 50 × 70 cm</b><span>50 × 70 cm / 19.7 × 27.6 in · PDF · for a print shop</span></div><button class="btn2" type="button" id="poster2Btn">Save</button></div></div>
+        <div><div><b>Poster 50 × 70 cm</b><span>50 × 70 cm / 19.7 × 27.6 in · PDF · for a print shop</span></div><button class="btn2" type="button" id="poster2Btn">Save</button></div>
+        ${info.gift?`<div><div><b>Christmas card</b><span>A4 · PDF · print, fold in half, and give it. The code on the back opens ${esc(b.name)}.</span></div><button class="btn2" type="button" id="cardBtn">Save</button></div>`:''}</div>
         <details class="howto"><summary>How to print the poster</summary>
           <ul>
             <li><b>Paper.</b> A4, matte, 200–250 g/m² (heavy matte or matte photo paper). Ordinary 80 g copy paper works, but it curls and looks thin. Glossy works too, but it reflects behind glass.</li>
@@ -517,6 +567,7 @@ async function renderItem(n, key, isNew){
       $('copyPublic').onclick=async()=>{ try{ await navigator.clipboard.writeText(pub); }catch(e){} toast('Copied: '+pub.replace(/^https?:\/\//,'')); };
     }
     if ($('posterBtn')) $('posterBtn').onclick=async()=>{ const bt=$('posterBtn'); bt.disabled=true; bt.textContent='Making…'; try{ await savePoster(n, {city:info.city, since:fmtDate(info.since)}); } catch(e){ toast('Could not make the poster. Try again.'); } bt.disabled=false; bt.textContent='Save'; };
+    if ($('cardBtn')) $('cardBtn').onclick=async()=>{ const bt=$('cardBtn'); bt.disabled=true; bt.textContent='Making…'; try{ await saveCard(n, {to:info.owner, from:info.from, note:info.note, link:location.origin+'/no/'+b.num+'?key='+encodeURIComponent(key)}); } catch(e){ console.error(e); toast('Could not make the card. Try again.'); } bt.disabled=false; bt.textContent='Save'; };
     if ($('poster2Btn')) $('poster2Btn').onclick=async()=>{ const bt=$('poster2Btn'); bt.disabled=true; bt.textContent='Making…'; try{ await savePoster(n, {city:info.city, since:fmtDate(info.since)}, '50x70'); } catch(e){ toast('Could not make the poster. Try again.'); } bt.disabled=false; bt.textContent='Save'; };
     return;
   }
@@ -713,6 +764,49 @@ async function jpegToPdf(jpeg, wPx, hPx, PW=595.28, PH=841.89){
 async function savePoster(n, info, size){
   const P=POSTERS[size||'a4'], b=nobody(n), pdf=await jpegToPdf(await posterJpeg(n, info, size), P.w, P.h, P.pw, P.ph);
   await saveBlob(pdf, 'nobody-'+b.num+'-'+b.name.toLowerCase()+'-poster-'+P.file+'.pdf', 'application/pdf', b.name);
+}
+
+// ---------------------------------------------------------------- Christmas card
+// A4 landscape at 300 dpi. Fold in half: the right half is the front, the left half the back,
+// with a code that opens the Nobody. The inside stays white, to write on.
+async function cardJpeg(n, info){
+  const b=nobody(n), W=3508, H=2480, k=W/297, half=W/2; // drawn in millimetres
+  const { default: qrcode } = await import('/assets/qrcode.mjs');
+  await Promise.all([document.fonts.load('600 40px "Instrument Sans"'), document.fonts.load('400 40px "Instrument Sans"')]).catch(()=>{});
+  const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
+  const F=(w,mm)=>`${w} ${mm*k}px "Instrument Sans", Arial, sans-serif`;
+  const txt=(t,mx,my,w,mm,col,align)=>{ x.font=F(w,mm); x.fillStyle=col; x.textAlign=align||'left'; x.fillText(t,mx*k,my*k); };
+  const fit=(t,w,mm,maxMm)=>{ x.font=F(w,mm); const m=x.measureText(t).width; return m>maxMm*k?mm*maxMm*k/m:mm; };
+  const wrap=(t,w,mm,maxMm)=>{ x.font=F(w,mm); const out=[]; let cur=''; for(const word of String(t).split(/\s+/)){ const tt=(cur?cur+' ':'')+word; if(x.measureText(tt).width>maxMm*k && cur){ out.push(cur); cur=word; } else cur=tt; } if(cur) out.push(cur); return out; };
+  // back (left half)
+  x.fillStyle='#fbfaf6'; x.fillRect(0,0,half,H);
+  const to = info.to && info.to!=='Anonymous' ? info.to : '', from = info.from && info.from!=='Somebody' ? info.from : '';
+  let y=40;
+  if (info.note){ const L=wrap('“'+info.note+'”',400,7,110).slice(0,5); L.forEach((l,i)=>txt(l,74.25,y+i*10,400,7,'#151515','center')); y+=L.length*10+4; }
+  if (from){ txt('— '+from,74.25,y,600,5.5,'#151515','center'); y+=10; }
+  const q=qrcode(0,'M'); q.addData(info.link); q.make();
+  const m=q.getModuleCount(), qs=46, qx=74.25-qs/2, qy=Math.max(y+6,112), cell=qs/m;
+  x.fillStyle='#ffffff'; x.fillRect((qx-3)*k,(qy-3)*k,(qs+6)*k,(qs+6)*k);
+  x.fillStyle='#151515';
+  for(let r=0;r<m;r++) for(let cc=0;cc<m;cc++) if(q.isDark(r,cc)) x.fillRect((qx+cc*cell)*k,(qy+r*cell)*k,Math.ceil(cell*k),Math.ceil(cell*k));
+  txt('Scan to open '+b.name+'. It is yours.',74.25,qy+qs+11,600,4.4,'#151515','center');
+  txt('Whoever has this card has '+b.name+'. Keep it.',74.25,qy+qs+17,400,3.6,'#6a675f','center');
+  txt('WhoIsJohnny? · whoisjohnny.com',74.25,200,400,3.4,'#6a675f','center');
+  // front (right half)
+  x.fillStyle=b.paper; x.fillRect(half,0,half,H);
+  x.fillStyle='#ffffff99'; for(let i=0;i<70;i++){ const sx=half+((i*97)%140+4)*k, sy=((i*53)%200+5)*k; x.beginPath(); x.arc(sx,sy,(0.6+(i%3)*0.35)*k,0,7); x.fill(); }
+  txt('MERRY CHRISTMAS',148.5+74.25,22,600,4.6,'#c93c2b','center');
+  const fig=await loadImg(b.src); const fh=128, fw=fh*200/266; x.drawImage(fig,(148.5+74.25-fw/2)*k,30*k,fw*k,fh*k);
+  const l1 = (to ? to+', meet ' : 'Meet ')+b.name+'.';
+  txt(l1,148.5+74.25,176,600,fit(l1,600,11,128),'#151515','center');
+  txt(b.label+' · Exists once. Now it is yours.',148.5+74.25,186,400,4.2,'#3a3833','center');
+  // fold marks
+  x.strokeStyle='#bbbbbb'; x.lineWidth=2; x.beginPath(); x.moveTo(half,0); x.lineTo(half,5*k); x.moveTo(half,H-5*k); x.lineTo(half,H); x.stroke();
+  return await new Promise((res,rej)=>c.toBlob(bl=>bl?res(bl):rej(new Error('No image')),'image/jpeg',0.92));
+}
+async function saveCard(n, info){
+  const b=nobody(n), pdf=await jpegToPdf(await cardJpeg(n, info), 3508, 2480, 841.89, 595.28);
+  await saveBlob(pdf, 'nobody-'+b.num+'-'+b.name.toLowerCase()+'-christmas-card.pdf', 'application/pdf', b.name);
 }
 
 async function saveBlob(blob, name, type, title){
