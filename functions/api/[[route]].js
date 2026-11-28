@@ -25,6 +25,36 @@ const xmasFree = () => Date.now() < XMAS_FREE_UNTIL;
 const ALL_FREE = true;
 const FREE_PER_EMAIL = 0; // Most Nobodies one email can take in all (for itself or as gifts). 0 = no limit.
 const PER_IP_HOUR = 10;   // Most free Nobodies one IP address can take in an hour. 0 = no limit.
+const GIFT_MAILS_PER_IP_DAY = 3; // Most gifts one IP address can have emailed to a receiver in a day. 0 = no limit.
+const DAILY_MAX = 150;    // Most Nobodies that can be adopted on the whole site in one day (UTC). 0 = no limit.
+
+// ---------------------------------------------------------------- keeping it friendly
+// No links anywhere people type (names, city, note), and no rude words in what is shown or sent.
+const LINKISH = /(https?:\/\/|www\.|\b[a-z0-9-]{2,}\.(com|net|org|io|ru|cn|xyz|info|biz|link|top|click|me|co|app|site|online|shop|store|live|fun|win|vip|tk|ml|ga|gq|cf|ly|gl|gg|to|cc|ws|pw|su|fi|se|eu|uk|de)\b|\b[a-z0-9-]+\s*(\[dot\]|\(dot\))\s*[a-z]{2,}\b|t\.me\/|bit\.ly|@[a-z0-9_]{3,}|[^\s@]+@[^\s@]+\.[a-z]{2,})/i;
+const RUDE = ['fuck','fucking','fucker','motherfucker','shit','bullshit','cunt','bitch','whore','slut','cock','pussy','asshole','bastard','wanker','twat','porn','porno','rape','rapist','nigger','nigga','faggot','fag','retard','kike','spic','chink','paki','tranny','nazi','hitler','heil','kkk',
+  'fitta','kuk','hora','horunge','jävla','javla','jävlar','neger','mongo','våldtäkt','knulla','skit',
+  'vittu','perkele','paska','huora','kyrpä','kyrpa','neekeri','mulkku','runkkari','saatana','helvetti'];
+function plain(t) {
+  return String(t || '').toLowerCase().normalize('NFKC')
+    .replace(/[0@4]/g, m => ({ '0': 'o', '@': 'a', '4': 'a' })[m]).replace(/[1!|]/g, 'i').replace(/3/g, 'e').replace(/[5$]/g, 's').replace(/7/g, 't');
+}
+function rude(t) {
+  // Letters spelled out one by one ("f.u.c.k", "f u c k") are joined back into a word first.
+  const joined = plain(t).replace(/\b(?:[a-zåäö][\s.\-_*]+){2,}[a-zåäö]\b/g, m => m.replace(/[^a-zåäö]/g, ''));
+  const words = joined.split(/[^a-zåäöüéè]+/).filter(Boolean);
+  const squashed = plain(t).replace(/[^a-zåäöüéè]/g, ''); // f.u.c.k, f u c k
+  return words.some(w => RUDE.includes(w)) || RUDE.some(w => w.length >= 5 && squashed.includes(w));
+}
+// Returns an error text if something typed is not allowed, or '' when all is fine.
+function unfriendly(fields) {
+  for (const [what, v] of fields) {
+    if (!v) continue;
+    if (LINKISH.test(v)) return 'Please leave out links and web addresses (' + what + '). Plain words only.';
+    if (rude(v)) return 'Please keep it friendly (' + what + '). Some words cannot be used here.';
+  }
+  return '';
+}
+const dayKey = () => new Date().toISOString().slice(0, 10);
 
 export async function onRequest(ctx) {
   const { request, env } = ctx;
@@ -183,6 +213,14 @@ async function adopt(request, env, url, ctx) {
   const from = gift ? clean(body.from, 30) : '';
   if (!city) return json({ error: gift ? 'Please tell us the city they live in.' : 'Please tell us the city.' }, 400);
   if (toEmail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(toEmail)) return json({ error: 'Their email does not look right. Leave it empty to send the link yourself.' }, 400);
+  const bad = unfriendly([['city', city], [gift ? 'their name' : 'your name', owner], ['from', from], ['the note', note]]);
+  if (bad) return json({ error: bad }, 400);
+
+  // The whole site takes at most DAILY_MAX adoptions a day, so a flood stops politely instead of using up
+  // Cloudflare's and Resend's daily allowance and breaking the shop for everybody.
+  const today = dayKey();
+  const dayCount = DAILY_MAX ? parseInt(await env.NOBODIES.get('day:' + today) || '0', 10) : 0;
+  if (DAILY_MAX && dayCount >= DAILY_MAX) return json({ error: 'That is all the Nobodies for today. The shelf opens again tomorrow. They will still be here.' }, 429);
 
   const ix = await getIndex(env);
   if (!onShelf(ix, no)) return json({ error: 'That Nobody is not on the shelf.' }, 400);
@@ -205,6 +243,10 @@ async function adopt(request, env, url, ctx) {
     const rlKey = 'rl:' + ip + ':' + Math.floor(Date.now() / 3600000);
     const rl = ip && PER_IP_HOUR ? parseInt(await env.NOBODIES.get(rlKey) || '0', 10) : 0;
     if (ip && PER_IP_HOUR && rl >= PER_IP_HOUR) return json({ error: 'That is ' + PER_IP_HOUR + ' Nobodies in one hour. Please come back in a while. They will still be here.' }, 429);
+    // Gifts emailed straight to the receiver: at most GIFT_MAILS_PER_IP_DAY a day per IP, so nobody can use the shop to email strangers.
+    const gmKey = 'gm:' + ip + ':' + today;
+    const gm = toEmail && ip && GIFT_MAILS_PER_IP_DAY ? parseInt(await env.NOBODIES.get(gmKey) || '0', 10) : 0;
+    if (toEmail && ip && GIFT_MAILS_PER_IP_DAY && gm >= GIFT_MAILS_PER_IP_DAY) return json({ error: 'We have emailed ' + GIFT_MAILS_PER_IP_DAY + ' gifts from you today. Leave their email empty and send the link yourself, on WhatsApp or any other way.' }, 429);
     // The count per email is kept either way. With FREE_PER_EMAIL set, one email can take at most that many in all: for itself or as gifts,
     // regular or Christmas. A Christmas Nobody taken before this rule (key xfree:) counts too.
     const got = await env.NOBODIES.get('free:' + email, 'json') || {};
@@ -216,6 +258,8 @@ async function adopt(request, env, url, ctx) {
     await putIndex(env, ix);
     await env.NOBODIES.put('free:' + email, JSON.stringify({ n: count + 1, x: 1, t: Date.now() }));
     if (ip && PER_IP_HOUR) await env.NOBODIES.put(rlKey, String(rl + 1), { expirationTtl: 7200 });
+    if (toEmail && ip && GIFT_MAILS_PER_IP_DAY) await env.NOBODIES.put(gmKey, String(gm + 1), { expirationTtl: 172800 });
+    if (DAILY_MAX) await env.NOBODIES.put('day:' + today, String(dayCount + 1), { expirationTtl: 172800 });
     if (ctx) ctx.waitUntil(deliver(env, co, r, url.origin));
     return json({ ok: true, no, key: r.key });
   }
