@@ -23,7 +23,7 @@ const XMAS_FREE_UNTIL = Date.parse('2026-12-25T22:00:00Z');
 const xmasFree = () => Date.now() < XMAS_FREE_UNTIL;
 // For now every Nobody is free: no payment, no Polar. Set to false to bring payment back.
 const ALL_FREE = true;
-const FREE_PER_EMAIL = 5; // Nobodies one email can take in all (for itself or as gifts, Christmas ones included)
+const FREE_PER_EMAIL = 0; // Most Nobodies one email can take in all (for itself or as gifts). 0 = no limit.
 
 export async function onRequest(ctx) {
   const { request, env } = ctx;
@@ -162,12 +162,12 @@ async function adopt(request, env, url, ctx) {
   if (ALL_FREE || (xm && xmasFree())) {
     const email = clean(body.email, 120).toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: 'Please give your email, so we can send you the link.' }, 400);
-    // One email address can take at most FREE_PER_EMAIL Nobodies in all: for itself or as gifts,
+    // The count per email is kept either way. With FREE_PER_EMAIL set, one email can take at most that many in all: for itself or as gifts,
     // regular or Christmas. A Christmas Nobody taken before this rule (key xfree:) counts too.
     const got = await env.NOBODIES.get('free:' + email, 'json') || {};
     let count = got.n || 0;
     if (!got.x && await env.NOBODIES.get('xfree:' + email)) count += 1;
-    if (count >= FREE_PER_EMAIL) return json({ error: 'This email has already taken ' + FREE_PER_EMAIL + ' Nobodies, for itself or as gifts. That is the most one email can have. Leave some for others.' }, 409);
+    if (FREE_PER_EMAIL && count >= FREE_PER_EMAIL) return json({ error: 'This email has already taken ' + FREE_PER_EMAIL + ' Nobodies, for itself or as gifts. That is the most one email can have. Leave some for others.' }, 409);
     const co = { id: 'free-' + crypto.randomUUID(), metadata: meta, customer_email: email };
     const r = await finalize(env, co, ix);
     await putIndex(env, ix);

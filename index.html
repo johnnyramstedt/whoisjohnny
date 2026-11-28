@@ -349,7 +349,7 @@ footer a{color:var(--muted)}
     <h3>6. The register</h3>
     <p>Each adopted Nobody shows a name you choose (or "Anonymous") and a city. For a gift, that is the receiver's name and city, so only write what they would be happy to see in public. This is public. Do not write anything you do not want others to see. We may remove names that are offensive.</p>
     <h3>7. Price</h3>
-    <p>Nobodies are free for now. One email address can take up to five Nobodies in all, for itself or as gifts. Christmas Nobodies count too.</p>
+    <p>Nobodies are free for now, for yourself or as gifts.</p>
     <h3>8. Liability, law</h3>
     <p>The Nobodies are given as they are. Finnish law applies, and consumers in the EU keep the mandatory protection of their own country.</p>
   </div></section>
@@ -554,7 +554,7 @@ async function renderItem(n, key, isNew){
     <label class="tick" ${xFreeNow?'hidden':''}><input type="checkbox" id="consent" ${xFreeNow?'':'required'}> Deliver it now. I understand the 14-day right of withdrawal ends when delivery starts.</label>
     <button class="btn" type="submit" id="adoptBtn"></button>
     <div class="err" id="adoptErr" hidden></div>
-    <div class="muted" style="font-size:13px">Includes pictures for Instagram, TikTok, Snapchat and Facebook, an A4 poster (21 × 29.7 cm / 8.3 × 11.7 in) and a 50 × 70 cm poster (19.7 × 27.6 in) to print. ${xFreeNow?(isX?'Free, no payment. Up to five per email, for you or as gifts.':'Free, no payment. Up to five per email, for you or as gifts.'):'You pay on the next page, with Polar. '+esc(b.name)+' is held for you for 15 minutes.'}</div>
+    <div class="muted" style="font-size:13px">Includes pictures for Instagram, TikTok, Snapchat and Facebook, an A4 poster (21 × 29.7 cm / 8.3 × 11.7 in) and a 50 × 70 cm poster (19.7 × 27.6 in) to print. ${xFreeNow?'Free, no payment. For you or as gifts.':'You pay on the next page, with Polar. '+esc(b.name)+' is held for you for 15 minutes.'}</div>
   </form>`;
   const label = ()=> (giftMode?'Give ':'Adopt ')+b.name+' · '+(xFreeNow?'Free':'€'+DATA.price);
   const setMode = gm=>{
