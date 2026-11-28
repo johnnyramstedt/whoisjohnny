@@ -222,8 +222,8 @@ footer a{color:var(--muted)}
     <section class="xmas" id="xmas"><div class="wrap">
       <div class="xhead">
         <div class="kick" id="xKick">CHRISTMAS EDITION</div>
-        <h2>Fourteen Christmas Nobodies.</h2>
-        <p>Only fourteen, two of them dressed as Santa and two of them snowmen. There will never be more. Keep one, or give one as the least necessary present under the tree. With pictures for the phone and posters to print. <span class="price" id="xPrice">Free</span>.</p>
+        <h2>Forty-four Christmas Nobodies.</h2>
+        <p>Only forty-four, six of them dressed as Santa and seven of them snowmen. There will be no more after these. Keep one, or give one as the least necessary present under the tree. With pictures for the phone and posters to print. <span class="price" id="xPrice">Free</span>.</p>
       </div>
       <div class="xgrid" id="xgrid"></div>
     </div></section>
@@ -548,9 +548,9 @@ async function renderItem(n, key, isNew){
       <label class="f" for="owner">Your name in the register <span class="muted" style="font-weight:400">(optional)</span></label>
       <input id="owner" type="text" maxlength="30" placeholder="Anonymous">
     </div>
-    ${xFreeNow?`<label class="f" for="email">Your email</label>
+    ${xFreeNow?`<label class="f" for="email" id="emailLabel">${giftMode?'Your email (from you, the giver)':'Your email'}</label>
     <input id="email" type="email" required maxlength="120" placeholder="you@example.com" autocomplete="email">
-    <div class="hint">We send ${giftMode?'the gift link':'your own link'} here. Nothing else, unless you sign up for news.</div>`:''}
+    <div class="hint" id="emailHint">${giftMode?'Needed also when you send it yourself on WhatsApp. We send you the gift link here.':'We send your own link here.'} Nothing else, unless you sign up for news.</div>`:''}
     <label class="tick" ${xFreeNow?'hidden':''}><input type="checkbox" id="consent" ${xFreeNow?'':'required'}> Deliver it now. I understand the 14-day right of withdrawal ends when delivery starts.</label>
     <button class="btn" type="submit" id="adoptBtn"></button>
     <div class="err" id="adoptErr" hidden></div>
@@ -562,6 +562,8 @@ async function renderItem(n, key, isNew){
     document.querySelectorAll('[data-for]').forEach(x=>x.setAttribute('aria-pressed', String((x.dataset.for==='gift')===gm)));
     $('giftFields').hidden = !gm; $('meFields').hidden = gm;
     $('cityLabel').textContent = gm ? 'Where do they live? Their city' : 'Where will '+b.name+' live? Your city';
+    if ($('emailLabel')){ $('emailLabel').textContent = gm ? 'Your email (from you, the giver)' : 'Your email';
+      $('emailHint').textContent = (gm ? 'Needed also when you send it yourself on WhatsApp. We send you the gift link here.' : 'We send your own link here.')+' Nothing else, unless you sign up for news.'; }
     $('adoptBtn').textContent = label();
   };
   document.querySelectorAll('[data-for]').forEach(x=>x.onclick=()=>setMode(x.dataset.for==='gift'));

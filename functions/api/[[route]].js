@@ -17,7 +17,7 @@ const LITTER = 30;       // ...this many new ones arrive
 const HOLD_MS = 15 * 60 * 1000; // a chosen Nobody is held for 15 minutes while paying
 const PRICE = 9;
 const FROM = 'WhoIsJohnny? <hello@whoisjohnny.com>';
-// The fourteen Christmas Nobodies are free until Christmas Day is over (Helsinki time).
+// The Christmas Nobodies are free until Christmas Day is over (Helsinki time).
 // No payment, no Polar: the email is asked on the page. One per email address.
 const XMAS_FREE_UNTIL = Date.parse('2026-12-25T22:00:00Z');
 const xmasFree = () => Date.now() < XMAS_FREE_UNTIL;
