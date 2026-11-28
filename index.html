@@ -152,6 +152,8 @@ h1.name{margin:-10px 0 0;font-size:clamp(56px,7vw,96px);line-height:.95;font-wei
 .tick input{width:18px;height:18px;margin:1px 0 0;flex:none}
 .btn{align-self:flex-start;font-size:18px;font-weight:600;padding:16px 28px;min-height:48px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);cursor:pointer;text-decoration:none;display:inline-block}
 .btn:disabled{opacity:.5;cursor:wait}
+.btn2.wa{display:inline-flex;align-items:center;gap:8px;text-decoration:none;background:#1f9d55;border-color:#1f9d55;color:#fff}
+.btn2.wa svg{width:18px;height:18px;fill:currentColor}
 .btn2{font-size:15px;font-weight:600;padding:10px 18px;min-height:42px;border:1.5px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer}
 .err{color:var(--red);font-size:15px}
 .dl{display:flex;flex-direction:column;border-top:1px solid var(--line);max-width:520px}
@@ -230,7 +232,7 @@ footer a{color:var(--muted)}
       <div class="gift-text">
         <div class="kick">FOR SOMEBODY ELSE</div>
         <h2>Give a Nobody.</h2>
-        <p>A small present for no reason at all. Pick one, choose <b>As a gift</b>, and write where they live and a short note. We email it to them, or you send the link yourself.</p>
+        <p>A small present for no reason at all. Pick one, choose <b>As a gift</b>, and write where they live and a short note. We email it to them, or you send it yourself on WhatsApp.</p>
         <p class="muted">No wrapping. No shipping. It is already there. They get pictures for Instagram, TikTok, Snapchat and Facebook, an A4 poster and a 50 × 70 cm poster (19.7 × 27.6 in) to print at home or at a print shop. <span class="price">Free</span>.</p>
         <a class="btn" href="#shelf">Pick a gift</a>
       </div>
@@ -274,7 +276,7 @@ footer a{color:var(--muted)}
         <h2>Questions</h2>
         <details><summary>What is a Nobody?</summary><p>A small figure with a name and a number. Drawn by Johnny, assembled by a machine. No two are the same, and no one ever gets made twice.</p></details>
         <details><summary>Why would I want one?</summary><p>No good reason. It does not do anything. It just stays, and makes an ordinary day slightly less ordinary. Some people collect them. Some give them away. Some set one as their profile picture and forget about it. Some print the poster and hang it in the hallway. All of these are correct.</p></details>
-        <details><summary>How does giving one work?</summary><p>Pick a Nobody and choose "As a gift". Write their name, their city and a short note. If you add their email, we send it to them right away. If not, you get the gift link and send it yourself, in a message, a card or a text. Either way it is theirs from the start, and it shows up on the map in their city.</p></details>
+        <details><summary>How does giving one work?</summary><p>Pick a Nobody and choose "As a gift". Write their name, their city and a short note. If you add their email, we send it to them right away. If not, you get the gift link and send it yourself, on WhatsApp with one tap, in a message, a card or a text. Either way it is theirs from the start, and it shows up on the map in their city.</p></details>
         <details><summary>How do I print the poster?</summary><p>Use A4 matte paper, 200–250 g/m², print at actual size (100 %) in best quality, borderless if your printer can. On US Letter, choose "Fit to page". No printer? The 50 × 70 cm (19.7 × 27.6 in) poster is for a print shop: ask for 50 × 70 cm on matte poster paper, 170–250 g. Any print shop or photo kiosk can print the PDF on A4 matte for a euro or two. It fits a standard A4 frame, and looks best in a 30 × 40 cm frame with a white mat.</p></details>
         <details><summary>Can I collect them?</summary><p>Yes. Adopt as many as you like. Each one is different, and some traits are rarer than others. Once the shelf is empty of a kind, there will never be another one quite like it.</p></details>
         <details><summary>What are the rare ones?</summary><p>Every Nobody has traits. Under each one you see how often a trait turns up, for example "Crown · 1 in 14". The price is the same for all of them.</p></details>
@@ -384,6 +386,8 @@ const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>
 const LINES = ['Has been on the shelf a while. Did not mind.','Does not know you yet. Will not mind either way.','Was made on a Tuesday. Has not mentioned it since.','Looks like it is thinking about something. It is not.','Prefers to be left alone. Which works out.','Will not come when called. Will not leave either.'];
 const FORMATS = [['instagram','Instagram','Post or story',1080,1350],['tiktok','TikTok','Video or profile',1080,1920],['snapchat','Snapchat','Story',1080,1920],['facebook','Facebook','Post or profile picture',1080,1080]];
 let DATA = null, mapCity = null, giftMode = false;
+const WA_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3.9 2.5c.1.2 1.6 2.5 4 3.5 1.5.6 2.1.7 2.8.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.4-.3z"/></svg>';
+const waLink = text => 'https://wa.me/?text='+encodeURIComponent(text);
 
 function toast(m){ const t=$('toast'); t.textContent=m; t.hidden=false; clearTimeout(toast.h); toast.h=setTimeout(()=>t.hidden=true,3000); }
 function fmtDate(ms){ const d=new Date(ms); return d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear(); }
@@ -466,8 +470,9 @@ async function renderItem(n, key, isNew){
       if (info.gift && isNew){
         h1.textContent = b.name+' is ready to give.';
         const link = location.origin+'/no/'+b.num+'?key='+encodeURIComponent(key);
-        intro = `<p style="margin:0;font-size:17px;max-width:480px">${info.toSent ? 'We are emailing '+esc(b.name)+' to them now, and sent you a copy. Want to tell them yourself too? Here is the link.' : 'Send them this link, in a message, a card or a text. Whoever has the link has '+esc(b.name)+'. We also emailed it to you.'}</p>
-          <div class="linkrow"><input id="giftLink" readonly value="${esc(link)}"><button class="btn2" type="button" id="copyLink">Copy link</button>${navigator.share?'<button class="btn2" type="button" id="shareLink">Share</button>':''}</div>`;
+        intro = `<p style="margin:0;font-size:17px;max-width:480px">${info.toSent ? 'We are emailing '+esc(b.name)+' to them now, and sent you a copy. Want to tell them yourself too? Here is the link.' : 'Send them this link on WhatsApp, in a message, a card or a text. Whoever has the link has '+esc(b.name)+'. We also emailed it to you.'}</p>
+          <div class="linkrow"><input id="giftLink" readonly value="${esc(link)}"><button class="btn2" type="button" id="copyLink">Copy link</button>${navigator.share?'<button class="btn2" type="button" id="shareLink">Share</button>':''}</div>
+          <div class="linkrow" style="margin-top:4px"><a class="btn2 wa" target="_blank" rel="noopener" href="${waLink('I got you a Nobody. Meet '+b.name+', '+b.label+'. It exists only once, and now it is yours: '+link)}">${WA_ICON}Send on WhatsApp</a></div>`;
         setTimeout(()=>{
           $('copyLink').onclick=async()=>{ try{ await navigator.clipboard.writeText(link); toast('Link copied.'); }catch(e){ $('giftLink').select(); document.execCommand('copy'); toast('Link copied.'); } };
           if ($('shareLink')) $('shareLink').onclick=()=>navigator.share({title:'A Nobody for you', text:(info.from&&info.from!=='Somebody'?info.from+' gave you a Nobody.':'Somebody gave you a Nobody.'), url:link}).catch(()=>{});
@@ -481,7 +486,7 @@ async function renderItem(n, key, isNew){
         intro = `<p style="margin:0;font-size:16px;max-width:480px">${isNew?'It has left the shelf for good. We also sent this link to your email. ':''}This page is your own link. Keep it.</p>`;
       }
       if (info.gift) html = `<div class="giftnote"><span class="from">A GIFT FROM ${esc((info.from||'Somebody').toUpperCase())}</span>${info.note?'“'+esc(info.note)+'”':'No note. It speaks for itself. It does not speak.'}</div>` + html;
-      html += intro + `<div class="sharebox"><img id="shareImg" alt="Your share picture"><div><div class="label">SHOW IT OFF</div><p style="margin:0 0 12px;font-size:16px">A ready picture that says ${esc(b.name)} is yours, and where it lives. Post it, send it, set it as your story. The link in it is public, your own link stays private.</p><div class="linkrow" style="margin:0"><button class="btn2" type="button" id="shareCard">${matchMedia('(pointer:coarse)').matches?'Share':'Save'} picture</button><button class="btn2" type="button" id="copyPublic">Copy public link</button></div></div></div><div class="dl">${FORMATS.map(f=>`<div><div><b>${f[1]}</b><span>${f[2]} · ${f[3]} × ${f[4]} · PNG</span></div><button class="btn2" type="button" data-fmt="${f[0]}">Save</button></div>`).join('')}
+      html += intro + `<div class="sharebox"><img id="shareImg" alt="Your share picture"><div><div class="label">SHOW IT OFF</div><p style="margin:0 0 12px;font-size:16px">A ready picture that says ${esc(b.name)} is yours, and where it lives. Post it, send it, set it as your story. The link in it is public, your own link stays private.</p><div class="linkrow" style="margin:0"><button class="btn2" type="button" id="shareCard">${matchMedia('(pointer:coarse)').matches?'Share':'Save'} picture</button><button class="btn2" type="button" id="copyPublic">Copy public link</button><a class="btn2 wa" target="_blank" rel="noopener" href="${waLink('Meet '+b.name+', '+b.label+'. '+(info.gift?'Somebody gave me a Nobody':'I adopted a Nobody')+'. It lives in '+info.city+' now: '+location.origin+'/no/'+b.num)}">${WA_ICON}WhatsApp</a></div></div></div><div class="dl">${FORMATS.map(f=>`<div><div><b>${f[1]}</b><span>${f[2]} · ${f[3]} × ${f[4]} · PNG</span></div><button class="btn2" type="button" data-fmt="${f[0]}">Save</button></div>`).join('')}
         <div><div><b>Poster A4</b><span>21 × 29.7 cm / 8.3 × 11.7 in · PDF · to print and hang up</span></div><button class="btn2" type="button" id="posterBtn">Save</button></div>
         <div><div><b>Poster 50 × 70 cm</b><span>50 × 70 cm / 19.7 × 27.6 in · PDF · for a print shop</span></div><button class="btn2" type="button" id="poster2Btn">Save</button></div></div>
         <details class="howto"><summary>How to print the poster</summary>
@@ -529,7 +534,7 @@ async function renderItem(n, key, isNew){
       <div class="hint">Shown in the register as the owner. Leave empty for "Anonymous".</div>
       <label class="f" for="toEmail">Their email <span class="muted" style="font-weight:400">(optional)</span></label>
       <input id="toEmail" type="email" maxlength="120" placeholder="maya@example.com" autocomplete="off">
-      <div class="hint">We send ${esc(b.name)} to them right away. Leave empty if you want to give the link yourself.</div>
+      <div class="hint">We send ${esc(b.name)} to them right away. Leave empty to send it yourself, on WhatsApp or any other way.</div>
       <label class="f" for="note">A short note <span class="muted" style="font-weight:400">(optional)</span></label>
       <textarea id="note" maxlength="200" placeholder="Saw this and thought of you."></textarea>
       <label class="f" for="fromName">From</label>
