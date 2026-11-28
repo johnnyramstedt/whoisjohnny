@@ -9,7 +9,7 @@
 //   NOTIFY_EMAIL      Optional. Where the note about each adoption goes (default hello@whoisjohnny.com).
 //   POLAR_API         Optional. Set to https://sandbox-api.polar.sh to test with Polar's sandbox.
 
-import { nameOf, pad, label, isXmas, XMAS_FROM, XMAS_TO, cityRow } from '../../assets/nobody.js';
+import { nameOf, pad, label, isXmas, XMAS_FROM, XMAS_TO, cityRow, xmasOpen, xmasOpenAt, adventDoor } from '../../assets/nobody.js';
 
 const START = 50;        // Nobodies on the first shelf
 const REFILL_AT = 20;    // when this few are left...
@@ -103,14 +103,14 @@ function freeList(ix) {
 function freeXmas(ix) {
   const now = Date.now(), out = [];
   for (let n = XMAS_FROM; n <= XMAS_TO; n++) {
-    if (ix.owned[n]) continue;
+    if (ix.owned[n] || !xmasOpen(n, now)) continue; // behind a door of the advent calendar not yet opened
     const h = ix.holds[n];
     if (h && h.u > now) continue;
     out.push(n);
   }
   return out;
 }
-const onShelf = (ix, no) => isXmas(no) || (no >= 1 && no <= ix.max);
+const onShelf = (ix, no) => (isXmas(no) && xmasOpen(no)) || (no >= 1 && no <= ix.max);
 
 async function polar(env, path, opts = {}) {
   const base = env.POLAR_API || 'https://api.polar.sh';
@@ -223,7 +223,7 @@ async function adopt(request, env, url, ctx) {
   if (DAILY_MAX && dayCount >= DAILY_MAX) return json({ error: 'That is all the Nobodies for today. The shelf opens again tomorrow. They will still be here.' }, 429);
 
   const ix = await getIndex(env);
-  if (!onShelf(ix, no)) return json({ error: 'That Nobody is not on the shelf.' }, 400);
+  if (!onShelf(ix, no)) return json({ error: isXmas(no) ? nameOf(no) + ' is still behind door ' + adventDoor(no) + ' of the advent calendar. It comes out on ' + adventDoor(no) + ' December.' : 'That Nobody is not on the shelf.' }, 400);
   const done = await env.NOBODIES.get('own:' + no);
   if (ix.owned[no] || done) return json({ error: nameOf(no) + ' already belongs to somebody.', taken: true }, 409);
   const h = ix.holds[no];
@@ -369,7 +369,7 @@ async function one(env, url) {
   const no = parseInt(url.searchParams.get('no'), 10);
   const key = url.searchParams.get('key') || '';
   const ix = await getIndex(env);
-  if (!onShelf(ix, no)) return json({ exists: false });
+  if (!isXmas(no) && !(no >= 1 && no <= ix.max)) return json({ exists: false });
   const o = ix.owned[no];
   if (o) {
     let mine = false;
@@ -381,6 +381,7 @@ async function one(env, url) {
     }
     return json({ exists: true, owned: true, owner: o.o, city: o.c, since: o.s, mine, ...extra });
   }
+  if (isXmas(no) && !xmasOpen(no)) return json({ exists: true, owned: false, locked: true, door: adventDoor(no), opens: xmasOpenAt(no) });
   const h = ix.holds[no];
   return json({ exists: true, owned: false, held: !!(h && h.u > Date.now()), price: ALL_FREE || (isXmas(no) && xmasFree()) ? 0 : PRICE });
 }
