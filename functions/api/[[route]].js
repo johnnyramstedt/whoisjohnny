@@ -6,6 +6,7 @@
 //   POLAR_TOKEN       Polar Organization Access Token (secret)
 //   POLAR_PRODUCT_ID  Id of the EUR 9 product in Polar
 //   RESEND_KEY        Resend API key (secret). Optional: without it no email is sent.
+//   NOTIFY_EMAIL      Optional. Where the note about each adoption goes (default hello@whoisjohnny.com).
 //   POLAR_API         Optional. Set to https://sandbox-api.polar.sh to test with Polar's sandbox.
 
 import { nameOf, pad, label, isXmas, XMAS_FROM, XMAS_TO } from '../../assets/nobody.js';
@@ -255,6 +256,14 @@ ${btn(link, 'Get the pictures')}
 <p style="font-size:15px;line-height:1.5;color:#3a3833;margin:0 0 6px">On the page you get pictures for Instagram, TikTok, Snapchat and Facebook, an A4 poster and a 50 × 70 cm poster (PDF, 19.7 × 27.6 in) to print at home or at a print shop and hang up (matte paper, 200–250 g, actual size). Set it as your profile picture and tag @whoisjohnny2020 on Instagram or TikTok, and we may share it. Keep this email: the button is your own link.</p>
 ${linkLine(link)}${CARE}`)));
   }
+  // A short note to us for every adoption.
+  const row = (k, v) => v ? `<tr><td style="padding:4px 14px 4px 0;color:#6a675f;vertical-align:top">${k}</td><td style="padding:4px 0">${esc(v)}</td></tr>` : '';
+  jobs.push(sendMail(env, env.NOTIFY_EMAIL || 'hello@whoisjohnny.com', (rec.g ? 'Gift: ' : 'Adopted: ') + nameOf(r.no) + ' (' + lab + ') → ' + rec.c, page(
+    `<h1 style="font-size:28px;line-height:1.1;margin:0 0 16px">${name} ${rec.g ? 'was given away' : 'was adopted'}.</h1>
+<table style="font-size:15px;line-height:1.4;border-collapse:collapse;margin:0 0 22px">
+${row('Nobody', nameOf(r.no) + ', ' + lab)}${row(rec.g ? 'To' : 'Owner', rec.o)}${row('City', rec.c)}${row(rec.g ? 'From' : '', rec.g ? rec.f : '')}${row('Email', co.customer_email || '')}${row(rec.g ? 'Their email' : '', rec.te || '')}${row(rec.g ? 'Note' : '', rec.m || '')}${row('Time', new Date(rec.s).toISOString().replace('T', ' ').slice(0, 16) + ' UTC')}
+</table>
+${btn(origin + '/no/' + pad(r.no), 'See ' + name)}`), co.customer_email || undefined));
   await Promise.all(jobs.map(j => j.catch(() => {})));
 }
 
