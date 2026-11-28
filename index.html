@@ -223,8 +223,8 @@ footer a{color:var(--muted)}
 <header class="top">
   <a class="word" href="/" data-link>WhoIsJohnny?</a>
   <nav>
-    <a href="/" data-link id="navShelf">Nobodies · <span id="cntShelf">50</span> on the shelf</a>
-    <a href="/adopted" data-link id="navAdopted">Adopted · <span id="cntWorld">0</span></a>
+    <a href="/" data-link id="navShelf">Nobodies · <span id="cntShelf">–</span> on the shelf</a>
+    <a href="/adopted" data-link id="navAdopted">Adopted · <span id="cntWorld">–</span></a>
     <a href="/world" data-link id="navWorld">World</a>
     <a href="/about" data-link id="navAbout">About</a>
   </nav>
@@ -402,7 +402,7 @@ footer a{color:var(--muted)}
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script type="module">
-import { nobody, traitsOf, pad, CITIES, cityRow, cityLabel, MAP_SVG, storyOf, XMAS_FROM, XMAS_TO, setXmasMax, xmasOpen, adventDoor, adventDoorNobodies, doorOpensAt, ADVENT_ON } from '/assets/nobody.js';
+import { nobody, traitsOf, pad, CITIES, cityRow, cityLabel, MAP_SVG, storyOf, XMAS_FROM, XMAS_TO, setXmasMax, xmasOpen, adventDoor, adventDoorNobodies, doorOpensAt, ADVENT_ON } from '/assets/nobody.js?v=20261129';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -425,8 +425,8 @@ async function api(path, body){
 async function load(){
   try { DATA = await api('shelf'); if (DATA.error) throw new Error(DATA.error); if (DATA.xmax) setXmasMax(DATA.xmax); }
   catch(e){ console.warn('Shelf offline, showing a preview.', e); const f=[]; for(let i=1;i<=50;i++) f.push(i); const x=[]; for(let i=XMAS_FROM;i<=XMAS_TO;i++) x.push(i); DATA={price:0,allFree:true,max:50,newFrom:0,free:f,xmas:x,held:[],owned:[],offline:true}; }
-  $('cntShelf').textContent = DATA.free.length;
-  $('cntWorld').textContent = DATA.owned.length;
+  $('cntShelf').textContent = DATA.offline ? '–' : DATA.free.length;
+  $('cntWorld').textContent = DATA.offline ? '–' : DATA.owned.length;
   document.querySelectorAll('.price').forEach(e=>e.textContent=DATA.allFree?'Free':'€'+DATA.price);
   if (DATA.xmasFree){ $('xPrice').textContent='Free until Christmas Day'; $('xKick').textContent='CHRISTMAS EDITION · FREE UNTIL CHRISTMAS'; $('xCta').textContent='Christmas edition · free'; }
 }
@@ -855,6 +855,10 @@ window.addEventListener('popstate', route);
 
 await load();
 route();
+// A phone that brings back an old tab (or the back button) shows the page as it was. Fetch the shelf again then.
+window.addEventListener('pageshow', e => { if (e.persisted) load().then(route); });
+let lastLoad = Date.now();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - lastLoad > 60000) { lastLoad = Date.now(); load(); } });
 </script>
 </body>
 </html>

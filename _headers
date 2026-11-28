@@ -1,0 +1,3 @@
+# Always check for a newer version, so phones never keep an old copy after an update.
+/*
+  Cache-Control: no-cache
