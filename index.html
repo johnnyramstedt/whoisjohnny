@@ -379,7 +379,7 @@ footer a{color:var(--muted)}
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script type="module">
-import { nobody, traitsOf, pad, CITIES, cityRow, MAP_SVG, storyOf, XMAS_FROM, XMAS_TO } from '/assets/nobody.js';
+import { nobody, traitsOf, pad, CITIES, cityRow, cityLabel, MAP_SVG, storyOf, XMAS_FROM, XMAS_TO } from '/assets/nobody.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -438,7 +438,7 @@ function renderShelf(){
   }).join('');
   const xGone = XMAS_TO-XMAS_FROM+1-xs.length;
   if (xGone) $('xgrid').insertAdjacentHTML('beforeend', `<a class="xcard xmore" href="/adopted" data-link><div class="cap"><span><b>${xGone} already adopted →</b></span></div><div class="story">See the Christmas Nobodies that have found a home.</div></a>`);
-  const own = DATA.owned, nc = new Set(own.map(o=>o.city)).size;
+  const own = DATA.owned, nc = new Set(own.map(o=>cityLabel(o.city).toLowerCase())).size;
   $('outText').textContent = own.length ? `${own.length} Nobod${own.length===1?'y lives':'ies live'} out in the world, in ${nc} cit${nc===1?'y':'ies'}.` : 'The first Nobodies are about to leave the shelf.';
   const g = nobody(DATA.free[Math.min(4, DATA.free.length-1)] || 7);
   $('giftDemo').innerHTML = `<div class="to">TO: MAYA · LISBON</div><img src="${g.src}" alt="" style="background:${g.paper}"><div class="note">“Saw ${esc(g.name)} and thought of you. It does nothing. Neither do we on Sundays.”</div>`;
@@ -542,7 +542,7 @@ async function renderItem(n, key, isNew){
     </div>
     <label class="f" for="city" id="cityLabel">${giftMode?'Where do they live? Their city':'Where will '+esc(b.name)+' live? Your city'}</label>
     <input id="city" type="text" list="cityList" required maxlength="40" placeholder="e.g. Helsinki" autocomplete="${giftMode?'off':'address-level2'}">
-    <datalist id="cityList">${CITIES.map(c=>`<option value="${esc(c[0])}">`).join('')}</datalist>
+    <datalist id="cityList">${CITIES.map(c=>`<option value="${esc(c[0])}">`).join('')}${CITIES.map(c=>cityLabel(c[0]).split(' / ')[1]).filter(Boolean).map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
     <div class="hint">Shown on the world map. Only the city, never more.</div>
     <div id="meFields" ${giftMode?'hidden':''} style="display:flex;flex-direction:column;gap:12px">
       <label class="f" for="owner">Your name in the register <span class="muted" style="font-weight:400">(optional)</span></label>
@@ -598,7 +598,7 @@ async function renderDone(id){
 function renderAdopted(){
   show('vAdopted');
   document.title = 'Adopted Nobodies · WhoIsJohnny?';
-  const own = DATA.owned.slice().sort((a,b)=>b.since-a.since), nc = new Set(own.map(o=>o.city)).size;
+  const own = DATA.owned.slice().sort((a,b)=>b.since-a.since), nc = new Set(own.map(o=>cityLabel(o.city).toLowerCase())).size;
   $('adoptedLede').innerHTML = own.length ? `${own.length} Nobod${own.length===1?'y has':'ies have'} left the shelf and found somebody, in ${nc} cit${nc===1?'y':'ies'}. They are not available any more. <a href="/world" data-link style="white-space:nowrap">See them on the map →</a>` : 'No Nobody has been adopted yet. <a href="/" data-link>Be the first →</a>';
   $('adoptedGrid').innerHTML = own.map(o=>{ const b=nobody(o.no); return `<a class="card" href="/no/${b.num}" data-link><div class="pic" style="background:${b.paper}"><img src="${b.src}" alt="${esc(b.name)}, ${b.label}" loading="lazy"><span class="tag">ADOPTED</span></div><div class="cap"><span><b>${esc(b.name)}</b> <span class="muted">${b.label}</span></span><span class="muted">${esc(o.owner)} · ${esc(o.city)}</span></div></a>`; }).join('');
 }
@@ -609,7 +609,7 @@ function renderWorld(){
   $('mapImg').src = 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(MAP_SVG);
   const owned = DATA.owned, byCity = {}, countries = {};
   const place = {};
-  owned.forEach(o=>{ byCity[o.city]=(byCity[o.city]||0)+1; const c=cityRow(o.city)||(o.at&&o.at[0]!=null?[o.city,o.at[2],o.at[0],o.at[1]]:null); if(c){ place[o.city]=c; if(c[1]) countries[c[1]]=1; } });
+  owned.forEach(o=>{ const L=cityLabel(o.city); o.place=L; byCity[L]=(byCity[L]||0)+1; const c=cityRow(o.city)||(o.at&&o.at[0]!=null?[o.city,o.at[2],o.at[0],o.at[1]]:null); if(c){ place[L]=place[L]||c; if(c[1]) countries[c[1]]=1; } });
   const nc = Object.keys(byCity).length, nk = Object.keys(countries).length;
   $('stats').textContent = owned.length ? `${owned.length} Nobod${owned.length===1?'y is':'ies are'} somebody's. In ${nc} cit${nc===1?'y':'ies'} and ${nk} countr${nk===1?'y':'ies'}.` : 'No Nobody has been adopted yet. The map is waiting.';
   const wrap=$('mapwrap'); wrap.querySelectorAll('.dot').forEach(d=>d.remove());
@@ -626,7 +626,7 @@ function renderWorld(){
   $('cities').innerHTML = (cities.length?`<button type="button" data-c="" class="${mapCity?'':'on'}">Everywhere</button>`:'') + cities.map(c=>`<button type="button" data-c="${esc(c)}" class="${mapCity===c?'on':''}">${esc(c)} ${byCity[c]}</button>`).join('');
   $('cities').querySelectorAll('button').forEach(b=>b.onclick=()=>{ mapCity=b.dataset.c||null; renderWorld(); });
   $('regTitle').textContent = mapCity ? 'Living in '+mapCity : 'The register';
-  $('reg').innerHTML = owned.filter(o=>!mapCity||o.city===mapCity).sort((a,b)=>b.since-a.since).map(o=>{ const b=nobody(o.no); return `<a href="/no/${b.num}" data-link><div class="pic" style="background:${b.paper}"><img src="${b.src}" alt="${esc(b.name)}, ${b.label}" loading="lazy"></div><span><b>${esc(b.name)}</b> <span class="muted">${b.label}</span><br><span style="color:var(--soft)">${esc(o.owner)} · ${esc(o.city)}</span></span></a>`; }).join('');
+  $('reg').innerHTML = owned.filter(o=>!mapCity||o.place===mapCity).sort((a,b)=>b.since-a.since).map(o=>{ const b=nobody(o.no); return `<a href="/no/${b.num}" data-link><div class="pic" style="background:${b.paper}"><img src="${b.src}" alt="${esc(b.name)}, ${b.label}" loading="lazy"></div><span><b>${esc(b.name)}</b> <span class="muted">${b.label}</span><br><span style="color:var(--soft)">${esc(o.owner)} · ${esc(o.city)}</span></span></a>`; }).join('');
 }
 
 // ---------------------------------------------------------------- pictures
