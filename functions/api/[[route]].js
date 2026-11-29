@@ -16,7 +16,9 @@ const REFILL_AT = 20;    // when fewer than this are left (regular and Christmas
 const LITTER = 20;       // ...this many new ones arrive
 const HOLD_MS = 15 * 60 * 1000; // a chosen Nobody is held for 15 minutes while paying
 const PRICE = 9;
-const FROM_ADDR = 'hello@whoisjohnny.com';
+// Automatic mail goes out from the subdomain, so hello@whoisjohnny.com keeps its own good name. Replies still go to hello@.
+const FROM_ADDR = 'nobodies@mail.whoisjohnny.com';
+const FALLBACK_ADDR = 'hello@whoisjohnny.com';
 const FROM = 'WhoIsJohnny? <' + FROM_ADDR + '>';
 // The Christmas Nobodies are free until Christmas Day is over (Helsinki time).
 // No payment, no Polar: the email is asked on the page. One per email address.
@@ -379,6 +381,11 @@ async function sendMail(env, to, subject, html, replyTo, from) {
     headers: { authorization: 'Bearer ' + env.RESEND_KEY, 'content-type': 'application/json' },
     body: JSON.stringify({ from: from || FROM, to: [to], reply_to: replyTo || 'hello@whoisjohnny.com', subject, html }),
   });
+  // If the API key is not allowed to send from the subdomain, send from the main address instead, so no mail is lost.
+  if (!r.ok && (r.status === 403 || r.status === 422) && String(from || FROM).includes(FROM_ADDR)) {
+    console.warn('Resend refused the subdomain sender (' + r.status + '), using the main address.');
+    return sendMail(env, to, subject, html, replyTo, String(from || FROM).replace(FROM_ADDR, FALLBACK_ADDR));
+  }
   if (!r.ok) throw new Error('Resend ' + r.status);
 }
 
