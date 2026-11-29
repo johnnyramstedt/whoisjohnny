@@ -16,7 +16,8 @@ const REFILL_AT = 20;    // when fewer than this are left (regular and Christmas
 const LITTER = 20;       // ...this many new ones arrive
 const HOLD_MS = 15 * 60 * 1000; // a chosen Nobody is held for 15 minutes while paying
 const PRICE = 9;
-const FROM = 'WhoIsJohnny? <hello@whoisjohnny.com>';
+const FROM_ADDR = 'hello@whoisjohnny.com';
+const FROM = 'WhoIsJohnny? <' + FROM_ADDR + '>';
 // The Christmas Nobodies are free until Christmas Day is over (Helsinki time).
 // No payment, no Polar: the email is asked on the page. One per email address.
 const XMAS_FREE_UNTIL = Date.parse('2026-12-25T22:00:00Z');
@@ -334,13 +335,16 @@ async function deliver(env, co, r, origin) {
       `<h1 style="font-size:34px;line-height:1.05;margin:0 0 14px">${name} is ready to give.</h1>
 <p style="font-size:17px;line-height:1.5;margin:0 0 20px">You gave ${name}, Nobody ${lab}, to ${esc(rec.o)}. It now lives in ${esc(rec.c)}, in the register and on the world map. ${rec.te ? 'We have emailed it to them.' : 'Send them the link below. Whoever has the link has ' + name + '.'} On the page they get pictures for Instagram, TikTok, Snapchat and Facebook, and an A4 poster and a 50 × 70 cm poster (19.7 × 27.6 in) to print at home or at a print shop.</p>
 ${btn(link, rec.te ? 'See the gift' : 'Open the gift link')}${linkLine(link)}`)));
+    // The gift mail shows the giver's name ("Anna via WhoIsJohnny?") and replies go straight to the giver.
+    const giver = String(rec.f || '').replace(/["<>\\\r\n@]/g, '').trim().slice(0, 30);
+    const giftFrom = giver && giver !== 'Somebody' ? `"${giver} via WhoIsJohnny?" <${FROM_ADDR}>` : FROM;
     if (rec.te) jobs.push(sendMail(env, rec.te, esc(rec.f) === 'Somebody' ? 'Somebody gave you a Nobody.' : rec.f + ' gave you a Nobody.', page(
       `<h1 style="font-size:34px;line-height:1.05;margin:0 0 14px">${esc(rec.f)} gave you a Nobody.</h1>
 <p style="font-size:17px;line-height:1.5;margin:0 0 18px">Meet ${name}, Nobody ${lab}. It exists once, and now it is yours. It lives in ${esc(rec.c)}, on the world map.</p>
 ${rec.m ? `<p style="font-size:18px;line-height:1.45;margin:0 0 22px;padding:16px 18px;background:#f1e9d8;border:2px solid #151515;border-radius:10px">“${esc(rec.m)}”<br><span style="font-size:13px;color:#6a675f">${esc(rec.f)}</span></p>` : ''}
 ${btn(link, 'Meet ' + name)}
 <p style="font-size:15px;line-height:1.5;color:#3a3833;margin:0 0 6px">On the page you can save ${name} as pictures for Instagram, TikTok, Snapchat and Facebook, and as posters (PDF), A4 and 50 × 70 cm (19.7 × 27.6 in), to print at home or at a print shop. Set it as your profile picture and tag @whoisjohnny2020 on Instagram or TikTok, and we may share it. Keep this email: the button is your own link.</p>
-${linkLine(link)}${CARE}`)));
+${linkLine(link)}${CARE}`), co.customer_email || undefined, giftFrom));
   } else if (co.customer_email) {
     jobs.push(sendMail(env, co.customer_email, nameOf(r.no) + ' is yours.', page(
       `<h1 style="font-size:34px;line-height:1.05;margin:0 0 14px">${name} is yours.</h1>
@@ -360,11 +364,11 @@ ${btn(origin + '/no/' + pad(r.no), 'See ' + name)}`), co.customer_email || undef
   await Promise.all(jobs.map(j => j.catch(() => {})));
 }
 
-async function sendMail(env, to, subject, html, replyTo) {
+async function sendMail(env, to, subject, html, replyTo, from) {
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { authorization: 'Bearer ' + env.RESEND_KEY, 'content-type': 'application/json' },
-    body: JSON.stringify({ from: FROM, to: [to], reply_to: replyTo || 'hello@whoisjohnny.com', subject, html }),
+    body: JSON.stringify({ from: from || FROM, to: [to], reply_to: replyTo || 'hello@whoisjohnny.com', subject, html }),
   });
   if (!r.ok) throw new Error('Resend ' + r.status);
 }
