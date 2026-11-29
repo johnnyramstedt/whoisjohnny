@@ -135,9 +135,18 @@ async function keyFor(checkoutId, no) {
 }
 
 // ---------------------------------------------------------------- shelf
+// Owners who asked to show another name in the register. Applied once, on the next shelf view.
+const OWNER_FIX = { 1: 'MB' };
+
 async function shelf(env, url, ctx) {
   const ix = await getIndex(env);
   let changed = false;
+  for (const [n, name] of Object.entries(OWNER_FIX)) {
+    if (!ix.owned[n] || ix.owned[n].o === name) continue;
+    ix.owned[n].o = name; changed = true;
+    const rec = await env.NOBODIES.get('own:' + n, 'json');
+    if (rec) { rec.o = name; await env.NOBODIES.put('own:' + n, JSON.stringify(rec)); }
+  }
   const now = Date.now();
 
   // Holds that ran out: check with Polar whether they were paid after all.
