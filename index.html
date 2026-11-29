@@ -200,6 +200,12 @@ h1.name{margin:-10px 0 0;font-size:clamp(56px,7vw,96px);line-height:.95;font-wei
 .reg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:24px 18px;padding-bottom:96px}
 .reg a{text-decoration:none;display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.35}
 
+.consent{position:fixed;left:16px;right:16px;bottom:16px;max-width:560px;margin:0 auto;background:#fff;border:2px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);padding:16px 18px;z-index:40000;display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}
+.consent[hidden]{display:none}
+.consent p{margin:0;flex:1 1 260px;font-size:15px;line-height:1.4;color:var(--soft)}
+.consent div{display:flex;gap:8px}
+.consent .btn{font-size:15px;padding:10px 18px;min-height:42px}
+.linkbtn{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 .legal{max-width:760px;padding:24px 24px 80px}
 .legal h3{font-size:18px;margin:24px 0 4px}
 .legal p{margin:0 0 10px;color:var(--soft)}
@@ -386,13 +392,13 @@ footer a{color:var(--muted)}
   <!-- PRIVACY -->
   <section id="vPrivacy" hidden><div class="wrap legal">
     <h2>Privacy</h2>
-    <p class="muted">Last updated 27 November 2026.</p>
+    <p class="muted">Last updated 29 November 2026.</p>
     <h3>Who is responsible</h3>
     <p>Johnny Ramstedt, a private individual in Finland. Contact: hello@whoisjohnny.com.</p>
     <h3>What we keep</h3>
     <p>When you adopt a Nobody, we keep the name you give for the register (or "Anonymous") and the city. These are shown publicly. We keep your email address and use it only to send you your Nobody, through our email provider Resend. If you give a Nobody as a gift, we keep the note and the name you sign it with, and show them only to whoever has the gift link. If you add the receiver's email, we use it once, to send them the gift, and for nothing else. If you sign up for news, we keep your email address until you ask us to remove it.</p>
     <h3>Who gets it</h3>
-    <p>Resend (sending email) and Cloudflare (hosting). We do not sell personal data and do not use it for advertising. The fonts come from Bunny Fonts, which says it does not log or track visitors. The site sets no tracking cookies.</p>
+    <p>Resend (sending email) and Cloudflare (hosting). We do not sell personal data and do not use it for advertising. The fonts come from Bunny Fonts, which says it does not log or track visitors. Only if you say OK to cookies, we use Google Analytics to count visits and see which pages are read. It sets cookies and sends Google the page address (without any private link key), your browser type and an approximate location. If you say no thanks, nothing is sent. You can change your mind with the Cookies link at the bottom of every page.</p>
     <h3>Pictures and poster</h3>
     <p>The pictures and the posters are made in your own browser when you download them. They are not stored by us, and nothing about the download is sent anywhere.</p>
     <h3>Your rights</h3>
@@ -400,10 +406,14 @@ footer a{color:var(--muted)}
   </div></section>
 </main>
 
+<div class="consent" id="consent" hidden role="dialog" aria-label="Cookies">
+  <p>Can we count visits with Google Analytics? It uses cookies. Nobody minds either way. <a href="/privacy" data-link>More</a></p>
+  <div><button type="button" class="btn2" id="consentNo">No thanks</button><button type="button" class="btn" id="consentYes">OK</button></div>
+</div>
 <footer><div class="wrap">
   <span><b>Drawn by Johnny. Assembled by a machine.</b><br>An art project by Johnny Ramstedt · <a href="https://johnnyramstedt.com" target="_blank" rel="noopener">johnnyramstedt.com</a></span>
   <span>hello@whoisjohnny.com<br>Instagram @whoisjohnny2020 · TikTok @whoisjohnny2020</span>
-  <span><a href="/about" data-link>About</a> · <a href="/terms" data-link>Terms</a> · <a href="/privacy" data-link>Privacy</a><br>© 2026 Johnny Ramstedt</span>
+  <span><a href="/about" data-link>About</a> · <a href="/terms" data-link>Terms</a> · <a href="/privacy" data-link>Privacy</a> · <button type="button" class="linkbtn" id="cookieSettings">Cookies</button><br>© 2026 Johnny Ramstedt</span>
 </div></footer>
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -840,7 +850,29 @@ $('newsForm').onsubmit = async e=>{
 };
 
 // ---------------------------------------------------------------- routing
-function route(){
+// ---------------------------------------------------------------- analytics (only after OK)
+const GA_ID = 'G-T7DLYBM115';
+let gaOn = false;
+const getConsent = () => { try { return localStorage.getItem('wij-consent'); } catch(e){ return null; } };
+const setConsent = v => { try { localStorage.setItem('wij-consent', v); } catch(e){} };
+function gaStart(){
+  if (gaOn) return; gaOn = true;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function(){ dataLayer.push(arguments); };
+  gtag('js', new Date());
+  gtag('config', GA_ID, { send_page_view:false, page_location: location.origin + location.pathname });
+  const sc = document.createElement('script'); sc.async = true; sc.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID; document.head.appendChild(sc);
+}
+// Page address only, never the query string: /no/014?key=... is somebody's private link.
+function track(){ if (gaOn) gtag('event', 'page_view', { page_location: location.origin + location.pathname, page_path: location.pathname, page_title: document.title }); }
+function consentStop(){ gaOn = false; try { document.cookie.split(';').map(c=>c.split('=')[0].trim()).filter(n=>n==='_ga'||n.startsWith('_ga_')).forEach(n=>{ ['', '; domain=.whoisjohnny.com', '; domain=whoisjohnny.com'].forEach(d=>document.cookie = n+'=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'+d); }); } catch(e){} }
+$('consentYes').onclick = () => { setConsent('yes'); $('consent').hidden = true; gaStart(); track(); };
+$('consentNo').onclick = () => { const was = gaOn; setConsent('no'); $('consent').hidden = true; consentStop(); if (was) location.reload(); };
+$('cookieSettings').onclick = () => { $('consent').hidden = false; };
+if (getConsent() === 'yes') gaStart(); else if (getConsent() !== 'no') $('consent').hidden = false;
+
+function route(){ routeView(); setTimeout(track, 0); }
+function routeView(){
   const p = location.pathname.replace(/\/+$/,'') || '/', q = new URLSearchParams(location.search);
   const m = p.match(/^\/no\/(\d{1,6})$/);
   if (m) return renderItem(parseInt(m[1],10), q.get('key'), q.get('new')==='1');
