@@ -138,7 +138,7 @@ async function keyFor(checkoutId, no) {
 
 // ---------------------------------------------------------------- shelf
 // Owners who asked to show another name in the register. Applied once, on the next shelf view.
-const OWNER_FIX = { 1: 'MB' };
+const OWNER_FIX = { 1: 'MB', 3: 'Anonymous' };
 
 async function shelf(env, url, ctx) {
   const ix = await getIndex(env);
