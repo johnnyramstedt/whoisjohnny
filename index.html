@@ -185,8 +185,14 @@ h1.name{margin:-10px 0 0;font-size:clamp(56px,7vw,96px);line-height:.95;font-wei
 
 .mapwrap{position:relative;width:100%;margin:10px 0 18px}
 .mapwrap img{width:100%;display:block}
-.dot{position:absolute;border-radius:50%;background:var(--ink);border:2px solid var(--bg);transform:translate(-50%,-50%);cursor:pointer;padding:0}
-.dot.on{background:var(--red)}
+.pin{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;cursor:pointer;font-family:inherit;transition:transform .15s}
+.pin .h{min-width:28px;height:28px;padding:0 7px;box-sizing:border-box;border-radius:14px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;line-height:24px;text-align:center;border:2px solid var(--bg);box-shadow:0 2px 5px #0004}
+.pin .n{width:2px;height:13px;background:var(--ink);margin-top:-1px}
+.pin .b{width:7px;height:3px;border-radius:50%;background:#0005;margin-top:-1px}
+.pin:hover,.pin:focus-visible{transform:translate(-50%,-100%) translateY(-3px);z-index:30000!important}
+.pin.on .h{background:var(--red)}.pin.on .n{background:var(--red)}
+.pin.on{z-index:30001!important}
+@media (max-width:600px){.pin .h{min-width:22px;height:22px;line-height:18px;font-size:11px;padding:0 5px}.pin .n{height:9px}}
 .stats{margin:0;font-size:21px;color:var(--soft);max-width:640px}
 .cities{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 36px}
 .cities button{font-size:14px;padding:7px 12px;border:1.5px solid var(--ink);border-radius:999px;background:transparent;cursor:pointer}
@@ -666,13 +672,14 @@ function renderWorld(){
   owned.forEach(o=>{ const L=cityLabel(o.city); o.place=L; byCity[L]=(byCity[L]||0)+1; const c=cityRow(o.city)||(o.at&&o.at[0]!=null?[o.city,o.at[2],o.at[0],o.at[1]]:null); if(c){ place[L]=place[L]||c; if(c[1]) countries[c[1]]=1; } });
   const nc = Object.keys(byCity).length, nk = Object.keys(countries).length;
   $('stats').textContent = owned.length ? `${owned.length} Nobod${owned.length===1?'y is':'ies are'} somebody's. In ${nc} cit${nc===1?'y':'ies'} and ${nk} countr${nk===1?'y':'ies'}.` : 'No Nobody has been adopted yet. The map is waiting.';
-  const wrap=$('mapwrap'); wrap.querySelectorAll('.dot').forEach(d=>d.remove());
+  const wrap=$('mapwrap'); wrap.querySelectorAll('.pin').forEach(d=>d.remove());
   Object.keys(byCity).forEach(city=>{
     const c=place[city]; if(!c) return;
-    const sz=12+Math.min(4,byCity[city]-1)*5, d=document.createElement('button');
-    d.type='button'; d.className='dot'+(mapCity===city?' on':''); d.title=city+' · '+byCity[city];
+    const d=document.createElement('button');
+    d.type='button'; d.className='pin'+(mapCity===city?' on':''); d.title=city+' · '+byCity[city];
     d.setAttribute('aria-label', city+', '+byCity[city]+' Nobod'+(byCity[city]===1?'y':'ies'));
-    d.style.cssText=`left:${(c[3]+180)/360*100}%;top:${(84-c[2])/142*100}%;width:${sz}px;height:${sz}px`;
+    d.innerHTML=`<span class="h">${byCity[city]}</span><span class="n"></span><span class="b"></span>`;
+    d.style.cssText=`left:${(c[3]+180)/360*100}%;top:${(84-c[2])/142*100}%;z-index:${Math.min(byCity[city],99)*200+Math.round(100-c[2])}`;
     d.onclick=()=>{ mapCity = mapCity===city?null:city; renderWorld(); };
     wrap.appendChild(d);
   });
