@@ -40,7 +40,7 @@ h1.big{margin:0;font-size:clamp(56px,10vw,124px);line-height:.92;font-weight:600
 .lede{margin:0;font-size:21px;line-height:1.45;max-width:560px;color:var(--soft)}
 
 .parade{overflow:hidden;border-bottom:2px solid var(--ink);margin:0 0 48px}
-.track{display:flex;width:max-content;animation:march 70s linear infinite}
+.track{display:flex;width:max-content;animation:march 105s linear infinite}
 .parade:hover .track{animation-play-state:paused}
 .track a{display:block;margin:0 18px;width:118px;flex:none}
 .hop{animation:hop 9s ease-in-out infinite}
@@ -490,8 +490,11 @@ function renderShelf(){
   }).join('');
   let pick = DATA.free.filter((n,i)=>i%3===0).slice(0,14); if (pick.length<8) pick=DATA.free.slice(0,14);
   const xin=[9011,9013,9001,9012,9014,9005].filter(x=>(DATA.xmas||[]).includes(x)); xin.forEach((x,i)=>pick.splice(1+i*2,0,x));
-  const one = pick.map((n,i)=>{ const b=nobody(n); return `<a href="/no/${b.num}" data-link aria-label="${esc(b.name)}, ${b.label}"><div class="hop" style="animation-delay:${(-(i*2.3)%9).toFixed(1)}s"><div class="walker" style="animation-delay:${(-(i*.37)%.9).toFixed(2)}s;animation-duration:${(.8+(n%5)*.08).toFixed(2)}s"><img src="${b.src}" alt=""></div></div></a>`; }).join('');
-  $('parade').innerHTML = one+one;
+  const one = pick.map((n,i)=>{ const b=nobody(n); return `<a href="/no/${b.num}" data-link aria-label="${esc(b.name)}, ${b.label}"><div class="hop" style="animation-delay:${(-(i*2.3)%9).toFixed(1)}s"><div class="walker" style="animation-delay:${(-(i*.37)%.9).toFixed(2)}s;animation-duration:${(.8+(n%5)*.08).toFixed(2)}s"><img src="${b.src}" alt=""></div></div></a>`; });
+  // Cabin Crew walk along with the others: one after every second Nobody (CC001-CC010).
+  const CREW_WALK=[['CC001','Venkari'],['CC002','Lummet'],['CC003','Captain Dobbek'],['CC004','Fikkan'],['CC005','Morrina'],['CC006','Pelsu'],['CC007','Hallu'],['CC008','Tolvi'],['CC009','Rumpak'],['CC010','Nissel']];
+  CREW_WALK.forEach((c,i)=>{ const k=i+7; one.splice(Math.min(one.length,2+i*3),0,`<a href="#crew" aria-label="${c[1]}, Cabin Crew ${c[0]}"><div class="hop" style="animation-delay:${(-(k*2.3)%9).toFixed(1)}s"><div class="walker" style="animation-delay:${(-(k*.37)%.9).toFixed(2)}s;animation-duration:${(.8+(k%5)*.08).toFixed(2)}s"><img src="/assets/cabin-crew/walk/${c[0]}.png" alt=""></div></div></a>`); });
+  $('parade').innerHTML = one.join('')+one.join('');
   const xFree = new Set(DATA.xmas||[]), xOwned = {}; DATA.owned.forEach(o=>xOwned[o.no]=o);
   const xs=[]; for(let i=XMAS_FROM;i<=XMAS_TO;i++) if(!xOwned[i] && xmasOpen(i)) xs.push(i);
   renderAdvent(xOwned);
