@@ -228,6 +228,20 @@ footer .wrap{padding:28px 24px 48px;display:flex;flex-wrap:wrap;justify-content:
 footer b{color:var(--ink);font-weight:600}
 footer a{color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;font-size:15px;z-index:9}
+.crew{background:#1f2f6b;color:#fbfaf6;padding:64px 0 72px;margin:0 0 56px;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.crew .kick{font-size:13px;letter-spacing:.1em;font-weight:600;color:#f3d34a}
+.crew h2{margin:0;font-size:clamp(44px,6.4vw,80px);line-height:.95;letter-spacing:-.04em;font-weight:600}
+.crew .xhead p{margin:0;font-size:19px;color:#dfe4f2}
+.crew .xhead p.when{font-size:15px;color:#b8c2e0;font-variant-numeric:tabular-nums}
+.crew .board{color:#f3d34a;font-weight:600}
+.ccard{display:flex;flex-direction:column;gap:8px}
+.ccard .cpic{position:relative;border:2px solid #151515;background:#fff;aspect-ratio:3/4;overflow:hidden}
+.ccard .cpic img{display:block;width:100%;height:100%;object-fit:cover}
+.ccard .ctag{position:absolute;left:8px;right:8px;bottom:8px;font-size:11px;font-weight:600;letter-spacing:.05em;padding:6px 8px;background:#151515;color:#f3d34a;border-radius:8px;text-align:center;line-height:1.3}
+.ccard .ccap{font-weight:600}.ccard .ccap span{font-weight:400;color:#b8c2e0}
+.ccard .cstory{font-size:14px;line-height:1.4;color:#dfe4f2;margin:0}
+.ccard .cdl{align-self:flex-start;font-size:14px;padding:8px 16px;border-radius:999px;background:#f3d34a;color:#151515;text-decoration:none;font-weight:600;border:2px solid #151515}
+@media (max-width:420px){.ccard .cstory{font-size:13px}}
 </style>
 </head>
 <body>
@@ -250,7 +264,7 @@ footer a{color:var(--muted)}
       <p class="lede">Small figures with nowhere to be. Each one exists once, with its own name and number. Keep one, collect a few, or give one away. Then watch where they end up.</p>
       <p class="artnote"><b>An art project by <a href="https://johnnyramstedt.com" target="_blank" rel="noopener">Johnny Ramstedt</a>.</b> The question is simple: how far can a small drawing travel if nobody pays for it and everybody passes it on? Take one, post it, print it, give one to somebody who needs a slightly better Tuesday. Every Nobody that leaves the shelf becomes a dot on the world map. The aim is modest: to make an ordinary day a little less ordinary, somewhere.</p>
       <p class="muted">Every Nobody comes with pictures for Instagram, TikTok, Snapchat and Facebook, an A4 poster (21 × 29.7 cm / 8.3 × 11.7 in) and a 50 × 70 cm poster (19.7 × 27.6 in), as PDFs to print at home or at a print shop.</p>
-      <div class="ctas"><a class="btn" href="#shelf">Pick one · <span class="price">Free</span></a><a class="btn2" href="#gift">Give one as a gift</a><a class="btn2" href="#xmas" id="xCta">Christmas edition</a></div>
+      <div class="ctas"><a class="btn" href="#shelf">Pick one · <span class="price">Free</span></a><a class="btn2" href="#gift">Give one as a gift</a><a class="btn2" href="#xmas" id="xCta">Christmas edition</a><a class="btn2" href="#crew">Cabin Crew</a></div>
     </div>
     <div class="parade" aria-label="Nobodies walking by"><div class="track" id="parade"></div></div>
     <section class="xmas" id="xmas"><div class="wrap">
@@ -261,6 +275,15 @@ footer a{color:var(--muted)}
       </div>
       <div class="advent" id="advent"></div>
       <div class="xgrid" id="xgrid"></div>
+    </div></section>
+    <section class="crew" id="crew"><div class="wrap">
+      <div class="xhead">
+        <div class="kick">NEW SERIES · CABIN CREW</div>
+        <h2>Cabin Crew.</h2>
+        <p>Ten Nobodies who work at 37,000 feet. They have seen everything twice. <span class="board" id="crewBoard">Available 3.12.2026 at 14:00 UTC.</span></p>
+        <p class="when" id="crewWhen"></p>
+      </div>
+      <div class="xgrid" id="crewGrid"></div>
     </div></section>
     <div class="wrap"><a class="out" href="/world" data-link id="outStrip"><span id="outText">The first Nobodies are leaving the shelf.</span> <b>See the map →</b></a></div>
     <div class="gift" id="gift"><div class="wrap">
@@ -899,6 +922,56 @@ route();
 window.addEventListener('pageshow', e => { if (e.persisted) load().then(route); });
 let lastLoad = Date.now();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - lastLoad > 60000) { lastLoad = Date.now(); load(); } });
+</script>
+<script>
+// Cabin Crew: shows the ten pictures now, with the release time on each.
+// The real lock is on the server (functions/assets/cabin-crew/full/_middleware.js):
+// the full pictures cannot be downloaded before 3.12.2026 14:00 UTC, whatever the visitor's clock says.
+(function(){
+  var OPEN = Date.UTC(2026, 11, 3, 14, 0, 0);
+  var CREW = [
+    ['CC001','Venkari','Safety Demonstration','Has pointed to the exits 11,400 times. Nobody has ever looked. The exits are still there. She checks.'],
+    ['CC002','Lummet','Coffee or Tea','Has asked “coffee or tea?” 52,000 times. Nobody has ever said both. She is still waiting.'],
+    ['CC003','Captain Dobbek','Captain','Calls everyone “folks”, but only over the PA. Turbulence is always “a little bumpy”. It is never a little.'],
+    ['CC004','Fikkan','First Officer','Reads every line of the checklist out loud. Every time. Coffee is not on the checklist. He has written to them.'],
+    ['CC005','Morrina','Purser','Counts everything twice: passengers, meals, sighs. The numbers never match. She writes them down anyway.'],
+    ['CC006','Pelsu','Life Vest','Do not inflate inside the aircraft. He has never inflated it anywhere. The whistle is polished, just in case.'],
+    ['CC007','Hallu','Oxygen Mask','Secures her own mask before assisting others. Applies the same rule to Mondays.'],
+    ['CC008','Tolvi','Seatbelt','Shows grown adults how a seatbelt works. They have driven cars for forty years. Everyone watches the buckle.'],
+    ['CC009','Rumpak','The Trolley','Has blocked the aisle at exactly the wrong moment 3,000 times. It is not personal. It is the trolley.'],
+    ['CC010','Nissel','Interphone','Calls the flight deck to ask if they want anything. They always want something. They never know what.']
+  ];
+  var grid = document.getElementById('crewGrid'), when = document.getElementById('crewWhen'), board = document.getElementById('crewBoard');
+  if (!grid) return;
+  var skew = 0, open = false;   // skew = server clock minus this device's clock
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function draw(){
+    grid.innerHTML = CREW.map(function(c){
+      var file = c[0]+' '+c[1]+'.png';
+      return '<div class="ccard"><div class="cpic"><img loading="lazy" src="/assets/cabin-crew/'+c[0]+'-preview.jpg" alt="'+esc(c[1])+', '+esc(c[2])+'">'+
+        (open ? '' : '<div class="ctag">Available 3.12.2026 at 14:00 UTC</div>')+'</div>'+
+        '<div class="ccap">'+c[0]+' · '+esc(c[1])+' <span>· '+esc(c[2])+'</span></div>'+
+        '<p class="cstory">'+esc(c[3])+'</p>'+
+        (open ? '<a class="cdl" href="/assets/cabin-crew/full/'+c[0]+'.png" download="'+esc(file)+'">Download · Free</a>' : '')+
+        '</div>';
+    }).join('');
+    if (open) { board.textContent = 'Out now. Free.'; when.textContent = ''; }
+  }
+  function local(){ try { return new Date(OPEN).toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); } catch(e){ return ''; } }
+  function tick(){
+    var left = OPEN - (Date.now() + skew);
+    if (left <= 0) { if (!open) { open = true; draw(); } return; }
+    var s = Math.floor(left/1000), d = Math.floor(s/86400), h = Math.floor(s%86400/3600), m = Math.floor(s%3600/60), x = s%60;
+    when.textContent = 'Boarding in '+(d?d+' d ':'')+(h<10?'0':'')+h+' h '+(m<10?'0':'')+m+' min '+(x<10?'0':'')+x+' s · your time: '+local();
+    setTimeout(tick, 1000);
+  }
+  draw(); tick();
+  // Ask the server what time it is (and whether it is open), so a wrong clock on the phone does not matter.
+  fetch('/assets/cabin-crew/full/status.json', {cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){
+    skew = j.now - Date.now();
+    if (j.open && !open) { open = true; draw(); }
+  }).catch(function(){});
+})();
 </script>
 </body>
 </html>
