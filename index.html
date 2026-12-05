@@ -242,6 +242,16 @@ footer a{color:var(--muted)}
 .ccard .cstory{font-size:14px;line-height:1.4;color:#dfe4f2;margin:0}
 .ccard .cdl{align-self:flex-start;font-size:14px;padding:8px 16px;border-radius:999px;background:#f3d34a;color:#151515;text-decoration:none;font-weight:600;border:2px solid #151515}
 @media (max-width:420px){.ccard .cstory{font-size:13px}}
+.peek{padding-bottom:56px}
+.phead{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px 24px;margin-bottom:22px}
+.phead .sub{margin:0}.phead .btn2{text-decoration:none;display:inline-flex;align-items:center}
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px 18px}
+@media (max-width:700px){.pgrid{grid-template-columns:1fr 1fr;gap:18px 12px}}
+.pgrid .cap{flex-wrap:wrap}
+.band-x,.band-c{padding:48px 0 52px;color:#fbfaf6;border-top:2px solid var(--ink)}
+.band-x{background:#1f5c33}.band-c{background:#1f2f6b;margin-bottom:56px;border-bottom:2px solid var(--ink)}
+.band-x .sub,.band-x .muted,.band-c .sub,.band-c .muted{color:#dfe4e8}
+#vXmas .xmas,#vCrew .crew{margin-bottom:0;border-top:2px solid var(--ink)}
 </style>
 </head>
 <body>
@@ -249,7 +259,9 @@ footer a{color:var(--muted)}
 <header class="top">
   <a class="word" href="/" data-link>WhoIsJohnny?</a>
   <nav>
-    <a href="/" data-link id="navShelf">Nobodies · <span id="cntShelf">–</span> on the shelf</a>
+    <a href="/shelf" data-link id="navShelf">Nobodies · <span id="cntShelf">–</span></a>
+    <a href="/christmas" data-link id="navXmas">Christmas</a>
+    <a href="/cabin-crew" data-link id="navCrew">Cabin Crew</a>
     <a href="/adopted" data-link id="navAdopted">Adopted · <span id="cntWorld">–</span></a>
     <a href="/world" data-link id="navWorld">Map</a>
     <a href="/about" data-link id="navAbout">About</a>
@@ -264,27 +276,12 @@ footer a{color:var(--muted)}
       <p class="lede">Small figures with nowhere to be. Each one exists once, with its own name and number. Keep one, collect a few, or give one away. Then watch where they end up.</p>
       <p class="artnote"><b>An art project by <a href="https://johnnyramstedt.com" target="_blank" rel="noopener">Johnny Ramstedt</a>.</b> The question is simple: how far can a small drawing travel if nobody pays for it and everybody passes it on? Take one, post it, print it, give one to somebody who needs a slightly better Tuesday. Every Nobody that leaves the shelf becomes a dot on the world map. The aim is modest: to make an ordinary day a little less ordinary, somewhere.</p>
       <p class="muted">Every Nobody comes with pictures for Instagram, TikTok, Snapchat and Facebook, an A4 poster (21 × 29.7 cm / 8.3 × 11.7 in) and a 50 × 70 cm poster (19.7 × 27.6 in), as PDFs to print at home or at a print shop.</p>
-      <div class="ctas"><a class="btn" href="#shelf">Pick one · <span class="price">Free</span></a><a class="btn2" href="#gift">Give one as a gift</a><a class="btn2" href="#xmas" id="xCta">Christmas edition</a><a class="btn2" href="#crew">Cabin Crew</a></div>
+      <div class="ctas"><a class="btn" href="/shelf" data-link>Pick one · <span class="price">Free</span></a><a class="btn2" href="#gift">Give one as a gift</a></div>
     </div>
     <div class="parade" aria-label="Nobodies walking by"><div class="track" id="parade"></div></div>
-    <section class="xmas" id="xmas"><div class="wrap">
-      <div class="xhead">
-        <div class="kick" id="xKick">CHRISTMAS EDITION</div>
-        <h2>Christmas Nobodies.</h2>
-        <p>Each one exists once. When one is gone, it is gone. Some are dressed as Santa, some are snowmen. Keep one, or give one as the least necessary present under the tree. <span class="price" id="xPrice">Free</span>.</p>
-      </div>
-      <div class="advent" id="advent"></div>
-      <div class="xgrid" id="xgrid"></div>
-    </div></section>
-    <section class="crew" id="crew"><div class="wrap">
-      <div class="xhead">
-        <div class="kick">NEW SERIES · CABIN CREW</div>
-        <h2>Cabin Crew.</h2>
-        <p>Ten Nobodies who work at 37,000 feet. They have seen everything twice. <span class="board" id="crewBoard">Available 3.12.2026 at 14:00 UTC.</span></p>
-        <p class="when" id="crewWhen"></p>
-      </div>
-      <div class="xgrid" id="crewGrid"></div>
-    </div></section>
+    <div class="wrap peek"><div class="phead"><div><h2 class="sec">Nobodies</h2><p class="sub">Every one is different. When one is gone, it is gone.</p></div><a class="btn2" href="/shelf" data-link>See them all →</a></div><div class="pgrid" id="peekShelf"></div></div>
+    <div class="peek band-x"><div class="wrap"><div class="phead"><div><h2 class="sec">Christmas Nobodies</h2><p class="sub">Santas, snowmen and others who did not ask for this.</p></div><a class="btn2" href="/christmas" data-link>See them all →</a></div><div class="pgrid" id="peekXmas"></div></div></div>
+    <div class="peek band-c"><div class="wrap"><div class="phead"><div><h2 class="sec">Cabin Crew</h2><p class="sub">Ten Nobodies who work at 37,000 feet.</p></div><a class="btn2" href="/cabin-crew" data-link>Meet the crew →</a></div><div class="pgrid" id="peekCrew"></div></div></div>
     <div class="wrap"><a class="out" href="/world" data-link id="outStrip"><span id="outText">The first Nobodies are leaving the shelf.</span> <b>See the map →</b></a></div>
     <div class="gift" id="gift"><div class="wrap">
       <div class="gift-text">
@@ -292,12 +289,11 @@ footer a{color:var(--muted)}
         <h2>Give a Nobody.</h2>
         <p>A small present for no reason at all. Pick one, choose <b>As a gift</b>, and write where they live and a short note. We email it to them, or you send it yourself on WhatsApp.</p>
         <p class="muted">No wrapping. No shipping. It is already there. They get pictures for Instagram, TikTok, Snapchat and Facebook, an A4 poster and a 50 × 70 cm poster (19.7 × 27.6 in) to print at home or at a print shop. <span class="price">Free</span>.</p>
-        <a class="btn" href="#shelf">Pick a gift</a>
+        <a class="btn" href="/shelf" data-link>Pick a gift</a>
       </div>
       <div class="gift-card" aria-hidden="true" id="giftDemo"></div>
     </div></div>
 
-    <div class="wrap" id="shelf"><h2 class="sec">On the shelf now</h2><p class="sub">Every one is different. When one is gone, it is gone.</p><div class="grid" id="grid"></div></div>
 
     <div class="band"><div class="wrap">
       <div>
@@ -344,6 +340,35 @@ footer a{color:var(--muted)}
     </div>
   </section>
 
+  <!-- ALL NOBODIES -->
+  <section id="vAll" hidden><div class="wrap" id="shelf" style="padding-top:28px"><h1 class="big" style="font-size:clamp(48px,8vw,96px)">On the shelf.</h1><p class="sub" style="margin-top:16px">Every one is different. When one is gone, it is gone.</p><div class="grid" id="grid"></div></div></section>
+
+  <!-- CHRISTMAS -->
+  <section id="vXmas" hidden>
+    <section class="xmas" id="xmas"><div class="wrap">
+      <div class="xhead">
+        <div class="kick" id="xKick">CHRISTMAS EDITION</div>
+        <h2>Christmas Nobodies.</h2>
+        <p>Each one exists once. When one is gone, it is gone. Some are dressed as Santa, some are snowmen. Keep one, or give one as the least necessary present under the tree. <span class="price" id="xPrice">Free</span>.</p>
+      </div>
+      <div class="advent" id="advent"></div>
+      <div class="xgrid" id="xgrid"></div>
+    </div></section>
+  </section>
+
+  <!-- CABIN CREW -->
+  <section id="vCrew" hidden>
+    <section class="crew" id="crew"><div class="wrap">
+      <div class="xhead">
+        <div class="kick">NEW SERIES · CABIN CREW</div>
+        <h2>Cabin Crew.</h2>
+        <p>Ten Nobodies who work at 37,000 feet. They have seen everything twice. <span class="board" id="crewBoard">Available 3.12.2026 at 14:00 UTC.</span></p>
+        <p class="when" id="crewWhen"></p>
+      </div>
+      <div class="xgrid" id="crewGrid"></div>
+    </div></section>
+  </section>
+
   <!-- ONE NOBODY -->
   <section id="vItem" hidden><div class="wrap" id="item"></div></section>
 
@@ -387,7 +412,7 @@ footer a{color:var(--muted)}
     </ul>
     <h2>About the project</h2>
     <p>WhoIsJohnny? is an art project by Johnny Ramstedt, a Helsinki-based artist. It is a small experiment in owning something that does nothing, and in seeing how far they travel.</p>
-    <a class="btn" href="/" data-link>Pick a Nobody · <span class="price">Free</span></a>
+    <a class="btn" href="/shelf" data-link>Pick a Nobody · <span class="price">Free</span></a>
   </div></section>
 
   <!-- TERMS -->
@@ -441,7 +466,7 @@ footer a{color:var(--muted)}
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script type="module">
-import { nobody, traitsOf, pad, CITIES, cityRow, cityLabel, MAP_SVG, storyOf, XMAS_FROM, XMAS_TO, setXmasMax, xmasOpen, adventDoor, adventDoorNobodies, doorOpensAt, ADVENT_ON } from '/assets/nobody.js?v=20261129';
+import { nobody, traitsOf, pad, CITIES, cityRow, cityLabel, MAP_SVG, storyOf, XMAS_FROM, XMAS_TO, setXmasMax, xmasOpen, adventDoor, adventDoorNobodies, doorOpensAt, ADVENT_ON, isSanta, isSnowman, isXmas } from '/assets/nobody.js?v=20261129';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -473,17 +498,22 @@ async function load(){
 
 // ---------------------------------------------------------------- views
 function show(id){
-  ['vShelf','vItem','vDone','vAdopted','vWorld','vAbout','vTerms','vPrivacy'].forEach(v=>$(v).hidden = v!==id);
-  $('navShelf').classList.toggle('on', id==='vShelf');
+  ['vShelf','vAll','vXmas','vCrew','vItem','vDone','vAdopted','vWorld','vAbout','vTerms','vPrivacy'].forEach(v=>$(v).hidden = v!==id);
+  $('navShelf').classList.toggle('on', id==='vAll');
+  $('navXmas').classList.toggle('on', id==='vXmas');
+  $('navCrew').classList.toggle('on', id==='vCrew');
   $('navWorld').classList.toggle('on', id==='vWorld');
   $('navAdopted').classList.toggle('on', id==='vAdopted');
   $('navAbout').classList.toggle('on', id==='vAbout');
   window.scrollTo(0,0);
 }
 
-function renderShelf(){
-  show('vShelf');
-  document.title = 'WhoIsJohnny? Pick a Nobody.';
+const PAGE_TITLES = { vShelf:'WhoIsJohnny? Pick a Nobody.', vAll:'All Nobodies · WhoIsJohnny?', vXmas:'Christmas Nobodies · WhoIsJohnny?', vCrew:'Cabin Crew · WhoIsJohnny?' };
+const card = n => { const b=nobody(n); return `<a class="card" href="/no/${b.num}" data-link><div class="pic" style="background:${b.paper}"><img src="${b.src}" alt="${esc(b.name)}, ${b.label}" loading="lazy"></div><div class="cap"><span><b>${esc(b.name)}</b> <span class="muted">${b.label}</span></span></div></a>`; };
+// The front page and the three collection pages are drawn together; only one of them is shown.
+function renderShelf(view='vShelf'){
+  show(view);
+  document.title = PAGE_TITLES[view];
   $('grid').innerHTML = DATA.free.map(n=>{
     const b=nobody(n), isNew = DATA.newFrom>50 && n>=DATA.newFrom;
     return `<a class="card" href="/no/${b.num}" data-link><div class="pic" style="background:${b.paper}"><img src="${b.src}" alt="${esc(b.name)}, ${b.label}" loading="lazy">${isNew?'<span class="badge">NEW</span>':''}</div><div class="cap"><span><b>${esc(b.name)}</b> <span class="muted">${b.label}</span></span><span class="muted">${DATA.allFree?'Free':'€'+DATA.price}</span></div></a>`;
@@ -493,7 +523,7 @@ function renderShelf(){
   const one = pick.map((n,i)=>{ const b=nobody(n); return `<a href="/no/${b.num}" data-link aria-label="${esc(b.name)}, ${b.label}"><div class="hop" style="animation-delay:${(-(i*2.3)%9).toFixed(1)}s"><div class="walker" style="animation-delay:${(-(i*.37)%.9).toFixed(2)}s;animation-duration:${(.8+(n%5)*.08).toFixed(2)}s"><img src="${b.src}" alt=""></div></div></a>`; });
   // Cabin Crew walk along with the others: one after every second Nobody (CC001-CC010).
   const CREW_WALK=[['CC001','Venkari'],['CC002','Lummet'],['CC003','Captain Dobbek'],['CC004','Fikkan'],['CC005','Morrina'],['CC006','Pelsu'],['CC007','Hallu'],['CC008','Tolvi'],['CC009','Rumpak'],['CC010','Nissel']];
-  CREW_WALK.forEach((c,i)=>{ const k=i+7; one.splice(Math.min(one.length,2+i*3),0,`<a href="#crew" aria-label="${c[1]}, Cabin Crew ${c[0]}"><div class="hop" style="animation-delay:${(-(k*2.3)%9).toFixed(1)}s"><div class="walker" style="animation-delay:${(-(k*.37)%.9).toFixed(2)}s;animation-duration:${(.8+(k%5)*.08).toFixed(2)}s"><img src="/assets/cabin-crew/walk/${c[0]}.png" alt=""></div></div></a>`); });
+  CREW_WALK.forEach((c,i)=>{ const k=i+7; one.splice(Math.min(one.length,2+i*3),0,`<a href="/cabin-crew" data-link aria-label="${c[1]}, Cabin Crew ${c[0]}"><div class="hop" style="animation-delay:${(-(k*2.3)%9).toFixed(1)}s"><div class="walker" style="animation-delay:${(-(k*.37)%.9).toFixed(2)}s;animation-duration:${(.8+(k%5)*.08).toFixed(2)}s"><img src="/assets/cabin-crew/walk/${c[0]}.png" alt=""></div></div></a>`); });
   $('parade').innerHTML = one.join('')+one.join('');
   const xFree = new Set(DATA.xmas||[]), xOwned = {}; DATA.owned.forEach(o=>xOwned[o.no]=o);
   const xs=[]; for(let i=XMAS_FROM;i<=XMAS_TO;i++) if(!xOwned[i] && xmasOpen(i)) xs.push(i);
@@ -509,7 +539,11 @@ function renderShelf(){
   $('outText').textContent = own.length ? `${own.length} Nobod${own.length===1?'y lives':'ies live'} out in the world, in ${nc} cit${nc===1?'y':'ies'}.` : 'The first Nobodies are about to leave the shelf.';
   const g = nobody(DATA.free[Math.min(4, DATA.free.length-1)] || 7);
   $('giftDemo').innerHTML = `<div class="to">TO: MAYA · LISBON</div><img src="${g.src}" alt="" style="background:${g.paper}"><div class="note">“Saw ${esc(g.name)} and thought of you. It does nothing. Neither do we on Sundays.”</div>`;
-  if (location.hash) { const t=document.querySelector(location.hash); if (t) t.scrollIntoView(); }
+  // A few examples on the front page.
+  $('peekShelf').innerHTML = DATA.free.filter((n,i)=>i%7===2).slice(0,4).map(card).join('');
+  const santa = xs.find(isSanta), snow = xs.find(isSnowman);
+  $('peekXmas').innerHTML = [...new Set([santa, snow, ...xs])].filter(Boolean).slice(0,4).map(card).join('');
+  $('peekCrew').innerHTML = [['CC001','Venkari'],['CC003','Captain Dobbek'],['CC005','Morrina'],['CC009','Rumpak']].map(c=>`<a class="card" href="/cabin-crew" data-link><div class="pic" style="background:#fff"><img src="/assets/cabin-crew/${c[0]}-preview.jpg" alt="${c[1]}" loading="lazy" style="object-fit:cover"></div><div class="cap"><span><b>${c[1]}</b> <span class="muted">${c[0]}</span></span></div></a>`).join('');
 }
 
 // The advent calendar: 24 doors. A door opens at midnight Helsinki time on its day.
@@ -535,14 +569,14 @@ async function renderItem(n, key, isNew){
     show('vItem');
     const d = adventDoor(n);
     document.title = 'Door '+d+' · WhoIsJohnny?';
-    $('item').innerHTML = `<div class="item"><div class="mystery"><span>${d}</span></div><div class="side"><a class="back" href="/#xmas" data-link>← The advent calendar</a><div class="kicker">X-mas ${pad(n-XMAS_FROM+1)} · Door ${d}</div><h1 class="name">Not yet.</h1><p class="line">${d===24?'Behind the last door. It comes out on Christmas Eve, together with six others.':'Behind door '+d+' of the advent calendar. It comes out on '+d+' December, at midnight in Helsinki.'} Nobody has seen it. It has not seen anybody either.</p></div></div>`;
+    $('item').innerHTML = `<div class="item"><div class="mystery"><span>${d}</span></div><div class="side"><a class="back" href="/christmas" data-link>← The advent calendar</a><div class="kicker">X-mas ${pad(n-XMAS_FROM+1)} · Door ${d}</div><h1 class="name">Not yet.</h1><p class="line">${d===24?'Behind the last door. It comes out on Christmas Eve, together with six others.':'Behind door '+d+' of the advent calendar. It comes out on '+d+' December, at midnight in Helsinki.'} Nobody has seen it. It has not seen anybody either.</p></div></div>`;
     return;
   }
   show('vItem');
   const b = nobody(n);
   document.title = b.name+', '+b.label+' · WhoIsJohnny?';
   const traits = traitsOf(n).map(t=>`<span class="chip"><b>${esc(t.label)}</b> <span class="muted">· ${t.text||'1 in '+t.odds}</span></span>`).join('');
-  const head = `<a class="back" href="/" data-link>← All Nobodies</a><div class="kicker">${b.label}</div>`;
+  const head = `<a class="back" href="${isXmas(n)?'/christmas':'/shelf'}" data-link>← ${isXmas(n)?'Christmas Nobodies':'All Nobodies'}</a><div class="kicker">${b.label}</div>`;
   const pic = `<div class="big-pic" style="background:${b.paper}"><img src="${b.src}" alt="${esc(b.name)}, ${b.label}"></div>`;
   $('item').innerHTML = `<div class="item">${pic}<div class="side">${head}<h1 class="name">${esc(b.name)}.</h1><p class="line">${esc(storyOf(n)||LINES[n%LINES.length])}</p><div class="chips">${traits}</div><div id="state" class="muted">One moment…</div></div></div>`;
 
@@ -902,6 +936,11 @@ function routeView(){
   const p = location.pathname.replace(/\/+$/,'') || '/', q = new URLSearchParams(location.search);
   const m = p.match(/^\/no\/(\d{1,6})$/);
   if (m) return renderItem(parseInt(m[1],10), q.get('key'), q.get('new')==='1');
+  const old = {'#shelf':'/shelf', '#xmas':'/christmas', '#crew':'/cabin-crew'}[location.hash];
+  if (p==='/' && old){ history.replaceState(null,'',old); return routeView(); }
+  if (p==='/shelf') return renderShelf('vAll');
+  if (p==='/christmas') return renderShelf('vXmas');
+  if (p==='/cabin-crew') return renderShelf('vCrew');
   if (p==='/adopted') return renderAdopted();
   if (p==='/world') return renderWorld();
   if (p==='/done') return renderDone(q.get('checkout_id')||'');
@@ -909,13 +948,16 @@ function routeView(){
   if (p==='/terms'){ show('vTerms'); return; }
   if (p==='/privacy'){ show('vPrivacy'); return; }
   renderShelf();
+  if (location.hash==='#gift') $('gift').scrollIntoView();
 }
 document.addEventListener('click', e=>{
   const h = e.target.closest('a[href^="#"]');
-  if (h){ const t=document.querySelector(h.getAttribute('href')); if (t){ e.preventDefault(); t.scrollIntoView({behavior:'smooth'}); if (h.getAttribute('href')==='#shelf') giftMode = !!h.closest('#gift'); } return; }
+  if (h){ const t=document.querySelector(h.getAttribute('href')); if (t){ e.preventDefault(); t.scrollIntoView({behavior:'smooth'}); } return; }
   const a = e.target.closest('a[data-link]');
   if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
-  e.preventDefault(); history.pushState(null,'',a.getAttribute('href')); route();
+  e.preventDefault();
+  if (['/shelf','/christmas'].includes(a.getAttribute('href'))) giftMode = !!a.closest('#gift');
+  history.pushState(null,'',a.getAttribute('href')); route();
 });
 window.addEventListener('popstate', route);
 
