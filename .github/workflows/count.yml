@@ -1,0 +1,36 @@
+# Saves how many Nobodies exist to count.json on the branch "count",
+# so the nightly copy to Google Drive can read it from GitHub.
+name: Nobody count
+
+on:
+  schedule:
+    - cron: '23 20 * * *' # UTC, some hours before the 03:17 Helsinki copy
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: nobody-count
+
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the count and push it to the count branch
+        run: |
+          set -euo pipefail
+          body=$(curl -fsS --retry 3 --max-time 30 https://whoisjohnny.com/api/count)
+          json=$(echo "$body" | jq -ce 'select((.max|type)=="number" and (.xmax|type)=="number") | {max, xmax, checked: (now|todate)}')
+
+          # The branch holds only count.json, no site files.
+          if git fetch --depth 1 origin count; then
+            git switch -c count FETCH_HEAD
+          else
+            git switch --orphan count
+          fi
+          echo "$json" > count.json
+          git add count.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit --allow-empty -m '[CF-Pages-Skip] Nobody count'
+          git push origin count
