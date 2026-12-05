@@ -493,7 +493,7 @@ async function load(){
   $('cntShelf').textContent = DATA.offline ? '–' : DATA.free.length;
   $('cntWorld').textContent = DATA.offline ? '–' : DATA.owned.length;
   document.querySelectorAll('.price').forEach(e=>e.textContent=DATA.allFree?'Free':'€'+DATA.price);
-  if (DATA.xmasFree){ $('xPrice').textContent='Free until Christmas Day'; $('xKick').textContent='CHRISTMAS EDITION · FREE UNTIL CHRISTMAS'; $('xCta').textContent='Christmas edition · free'; }
+  if (DATA.xmasFree){ $('xPrice').textContent='Free until Christmas Day'; $('xKick').textContent='CHRISTMAS EDITION · FREE UNTIL CHRISTMAS'; }
 }
 
 // ---------------------------------------------------------------- views
