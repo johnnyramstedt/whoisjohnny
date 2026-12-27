@@ -19,7 +19,7 @@ var SANTAS=[9011,9012,9020,9027,9034,9041], SNOWMEN=[9013,9014,9017,9024,9031,90
 export function isSanta(n){ return SANTAS.indexOf(n)>=0 || (n>XMAS_FIRST && n<=9999 && (n-XMAS_FIRST)%6===0); }
 export function isSnowman(n){ return SNOWMEN.indexOf(n)>=0 || (n>XMAS_FIRST && n<=9999 && (n-XMAS_FIRST)%7===0 && (n-XMAS_FIRST)%6!==0); }
 // Set XMAS_ON to false to put the Christmas Nobodies away: not shown and not up for adoption.
-// The ones already adopted stay on the world map, and their own pages still work.
+// The ones already adopted still show on the Adopted page and the world map, and their own pages still work.
 // Set to true to bring them back.
 export var XMAS_ON=false;
 export function isXmas(n){ return n>=XMAS_FROM && n<=XMAS_TO; }
