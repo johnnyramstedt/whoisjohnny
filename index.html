@@ -488,9 +488,6 @@ async function api(path, body){
   return d;
 }
 
-// The Adopted page leaves out the Christmas Nobodies while they are put away. The map and the number in the menu count everybody.
-const adoptedShown = () => DATA.owned.filter(o => XMAS_ON || !isXmas(o.no));
-
 async function load(){
   try { DATA = await api('shelf'); if (DATA.error) throw new Error(DATA.error); if (DATA.xmax) setXmasMax(DATA.xmax); }
   catch(e){ console.warn('Shelf offline, showing a preview.', e); const f=[]; for(let i=1;i<=50;i++) f.push(i); const x=[]; if(XMAS_ON) for(let i=XMAS_FROM;i<=XMAS_TO;i++) x.push(i); DATA={price:0,allFree:true,max:50,newFrom:0,free:f,xmas:x,held:[],owned:[],offline:true}; }
@@ -735,9 +732,8 @@ async function renderDone(id){
 function renderAdopted(){
   show('vAdopted');
   document.title = 'Adopted Nobodies · WhoIsJohnny?';
-  const own = adoptedShown().sort((a,b)=>b.since-a.since), nc = new Set(own.map(o=>cityLabel(o.city).toLowerCase())).size;
-  const more = DATA.owned.length - own.length;
-  $('adoptedLede').innerHTML = own.length ? `${own.length} Nobod${own.length===1?'y has':'ies have'} left the shelf and found somebody, in ${nc} cit${nc===1?'y':'ies'}. They are not available any more. <a href="/world" data-link style="white-space:nowrap">${more ? `${more} more ${more===1?'is':'are'} on the map` : 'See them on the map'} →</a>` : more ? `<a href="/world" data-link>${more} adopted Nobod${more===1?'y is':'ies are'} on the map →</a>` : 'No Nobody has been adopted yet. <a href="/" data-link>Be the first →</a>';
+  const own = [...DATA.owned].sort((a,b)=>b.since-a.since), nc = new Set(own.map(o=>cityLabel(o.city).toLowerCase())).size;
+  $('adoptedLede').innerHTML = own.length ? `${own.length} Nobod${own.length===1?'y has':'ies have'} left the shelf and found somebody, in ${nc} cit${nc===1?'y':'ies'}. They are not available any more. <a href="/world" data-link style="white-space:nowrap">See them on the map →</a>` : 'No Nobody has been adopted yet. <a href="/" data-link>Be the first →</a>';
   $('adoptedGrid').innerHTML = own.map(o=>{ const b=nobody(o.no); return `<a class="card" href="/no/${b.num}" data-link><div class="pic" style="background:${b.paper}"><img src="${b.src}" alt="${esc(b.name)}, ${b.label}" loading="lazy"><span class="tag">ADOPTED</span></div><div class="cap"><span><b>${esc(b.name)}</b> <span class="muted">${b.label}</span></span><span class="muted">${esc(o.owner)} · ${esc(o.city)}</span></div></a>`; }).join('');
 }
 
