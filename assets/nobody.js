@@ -18,6 +18,10 @@ export function setXmasMax(m){ m=+m; if(m>XMAS_TO && m<=9999){ XMAS_TO=m; XC=nul
 var SANTAS=[9011,9012,9020,9027,9034,9041], SNOWMEN=[9013,9014,9017,9024,9031,9038,9044];
 export function isSanta(n){ return SANTAS.indexOf(n)>=0 || (n>XMAS_FIRST && n<=9999 && (n-XMAS_FIRST)%6===0); }
 export function isSnowman(n){ return SNOWMEN.indexOf(n)>=0 || (n>XMAS_FIRST && n<=9999 && (n-XMAS_FIRST)%7===0 && (n-XMAS_FIRST)%6!==0); }
+// The Christmas Nobodies are put away for now: not shown on the site and not up for adoption.
+// The ones already adopted stay on the world map, and their own pages still work.
+// Set to true to bring them back.
+export var XMAS_ON=false;
 export function isXmas(n){ return n>=XMAS_FROM && n<=XMAS_TO; }
 
 // ---- Advent calendar --------------------------------------------------------

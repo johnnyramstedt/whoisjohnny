@@ -4,7 +4,7 @@
 // share picture is used instead.
 
 import { cardPng } from '../_lib/card.js';
-import { isXmas } from '../../assets/nobody.js';
+import { isXmas, XMAS_ON } from '../../assets/nobody.js';
 
 const PRICE = 0; // free for now (was 9)
 const START = 50;
@@ -19,6 +19,7 @@ export async function onRequestGet({ request, env, params }) {
     const ix = env.NOBODIES ? (await env.NOBODIES.get('index', 'json')) || { max: START, owned: {} } : { max: START, owned: {} };
     if (!(isXmas(n) || (n >= 1 && n <= ix.max))) return fallback();
     const o = ix.owned && ix.owned[n];
+    if (isXmas(n) && !XMAS_ON && !o) return fallback(); // put away for now
     const info = o ? { owned: true, city: o.c } : { owned: false, price: PRICE };
     const cacheKey = 'og:' + n + ':' + (o ? 'o:' + o.c : 'f') + ':v1';
     let png = env.NOBODIES ? await env.NOBODIES.get(cacheKey, 'arrayBuffer') : null;

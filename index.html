@@ -260,7 +260,7 @@ footer a{color:var(--muted)}
   <a class="word" href="/" data-link>WhoIsJohnny?</a>
   <nav>
     <a href="/shelf" data-link id="navShelf">Nobodies · <span id="cntShelf">–</span></a>
-    <a href="/christmas" data-link id="navXmas">Christmas</a>
+    <a href="/christmas" data-link id="navXmas" hidden>Christmas</a>
     <a href="/cabin-crew" data-link id="navCrew">Cabin Crew</a>
     <a href="/adopted" data-link id="navAdopted">Adopted · <span id="cntWorld">–</span></a>
     <a href="/world" data-link id="navWorld">Map</a>
@@ -281,7 +281,7 @@ footer a{color:var(--muted)}
     </div>
     <div class="parade" aria-label="Nobodies walking by"><div class="track" id="parade"></div></div>
     <div class="wrap peek"><div class="phead"><div><h2 class="sec">Nobodies</h2><p class="sub">Every one is different. When one is gone, it is gone.</p></div><a class="btn2" href="/shelf" data-link>See them all →</a></div><div class="pgrid" id="peekShelf"></div></div>
-    <div class="peek band-x"><div class="wrap"><div class="phead"><div><h2 class="sec">Christmas Nobodies</h2><p class="sub">Santas, snowmen and others who did not ask for this.</p></div><a class="btn2" href="/christmas" data-link>See them all →</a></div><div class="pgrid" id="peekXmas"></div></div></div>
+    <div class="peek band-x" id="bandXmas" hidden><div class="wrap"><div class="phead"><div><h2 class="sec">Christmas Nobodies</h2><p class="sub">Santas, snowmen and others who did not ask for this.</p></div><a class="btn2" href="/christmas" data-link>See them all →</a></div><div class="pgrid" id="peekXmas"></div></div></div>
     <div class="peek band-c"><div class="wrap"><div class="phead"><div><h2 class="sec">Cabin Crew</h2><p class="sub">Ten Nobodies who work at 37,000 feet.</p></div><a class="btn2" href="/cabin-crew" data-link>Meet the crew →</a></div><div class="pgrid" id="peekCrew"></div></div></div>
     <div class="wrap"><a class="out" href="/world" data-link id="outStrip"><span id="outText">The first Nobodies are leaving the shelf.</span> <b>See the map →</b></a></div>
     <div class="gift" id="gift"><div class="wrap">
@@ -467,7 +467,7 @@ footer a{color:var(--muted)}
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script type="module">
-import { nobody, traitsOf, pad, CITIES, cityRow, cityLabel, MAP_SVG, storyOf, XMAS_FROM, XMAS_TO, setXmasMax, xmasOpen, adventDoor, adventDoorNobodies, doorOpensAt, ADVENT_ON, isSanta, isSnowman, isXmas } from '/assets/nobody.js?v=20261129';
+import { nobody, traitsOf, pad, CITIES, cityRow, cityLabel, MAP_SVG, storyOf, XMAS_FROM, XMAS_TO, setXmasMax, xmasOpen, adventDoor, adventDoorNobodies, doorOpensAt, ADVENT_ON, isSanta, isSnowman, isXmas, XMAS_ON } from '/assets/nobody.js?v=20261227';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -488,11 +488,15 @@ async function api(path, body){
   return d;
 }
 
+// The Adopted page leaves out the Christmas Nobodies while they are put away. The map shows everybody.
+const adoptedShown = () => DATA.owned.filter(o => XMAS_ON || !isXmas(o.no));
+
 async function load(){
   try { DATA = await api('shelf'); if (DATA.error) throw new Error(DATA.error); if (DATA.xmax) setXmasMax(DATA.xmax); }
-  catch(e){ console.warn('Shelf offline, showing a preview.', e); const f=[]; for(let i=1;i<=50;i++) f.push(i); const x=[]; for(let i=XMAS_FROM;i<=XMAS_TO;i++) x.push(i); DATA={price:0,allFree:true,max:50,newFrom:0,free:f,xmas:x,held:[],owned:[],offline:true}; }
+  catch(e){ console.warn('Shelf offline, showing a preview.', e); const f=[]; for(let i=1;i<=50;i++) f.push(i); const x=[]; if(XMAS_ON) for(let i=XMAS_FROM;i<=XMAS_TO;i++) x.push(i); DATA={price:0,allFree:true,max:50,newFrom:0,free:f,xmas:x,held:[],owned:[],offline:true}; }
   $('cntShelf').textContent = DATA.offline ? '–' : DATA.free.length;
-  $('cntWorld').textContent = DATA.offline ? '–' : DATA.owned.length;
+  $('cntWorld').textContent = DATA.offline ? '–' : adoptedShown().length;
+  $('navXmas').hidden = $('bandXmas').hidden = !XMAS_ON;
   document.querySelectorAll('.price').forEach(e=>e.textContent=DATA.allFree?'Free':'€'+DATA.price);
   if (DATA.xmasFree){ $('xPrice').textContent='Free until Christmas Day'; $('xKick').textContent='CHRISTMAS EDITION · FREE UNTIL CHRISTMAS'; }
 }
@@ -566,6 +570,8 @@ function renderAdvent(xOwned){
 }
 
 async function renderItem(n, key, isNew){
+  // A Christmas Nobody that nobody adopted is put away with the others: show the front page.
+  if (!XMAS_ON && isXmas(n) && !DATA.owned.some(o=>o.no===n)) return renderShelf();
   if (n>=XMAS_FROM && n<=XMAS_TO && !xmasOpen(n) && !(DATA.owned||[]).some(o=>o.no===n)){
     show('vItem');
     const d = adventDoor(n);
@@ -577,7 +583,7 @@ async function renderItem(n, key, isNew){
   const b = nobody(n);
   document.title = b.name+', '+b.label+' · WhoIsJohnny?';
   const traits = traitsOf(n).map(t=>`<span class="chip"><b>${esc(t.label)}</b> <span class="muted">· ${t.text||'1 in '+t.odds}</span></span>`).join('');
-  const head = `<a class="back" href="${isXmas(n)?'/christmas':'/shelf'}" data-link>← ${isXmas(n)?'Christmas Nobodies':'All Nobodies'}</a><div class="kicker">${b.label}</div>`;
+  const head = `<a class="back" href="${!isXmas(n)?'/shelf':XMAS_ON?'/christmas':'/world'}" data-link>← ${!isXmas(n)?'All Nobodies':XMAS_ON?'Christmas Nobodies':'The map'}</a><div class="kicker">${b.label}</div>`;
   const pic = `<div class="big-pic" style="background:${b.paper}"><img src="${b.src}" alt="${esc(b.name)}, ${b.label}"></div>`;
   $('item').innerHTML = `<div class="item">${pic}<div class="side">${head}<h1 class="name">${esc(b.name)}.</h1><p class="line">${esc(storyOf(n)||LINES[n%LINES.length])}</p><div class="chips">${traits}</div><div id="state" class="muted">One moment…</div></div></div>`;
 
@@ -729,7 +735,7 @@ async function renderDone(id){
 function renderAdopted(){
   show('vAdopted');
   document.title = 'Adopted Nobodies · WhoIsJohnny?';
-  const own = DATA.owned.slice().sort((a,b)=>b.since-a.since), nc = new Set(own.map(o=>cityLabel(o.city).toLowerCase())).size;
+  const own = adoptedShown().sort((a,b)=>b.since-a.since), nc = new Set(own.map(o=>cityLabel(o.city).toLowerCase())).size;
   $('adoptedLede').innerHTML = own.length ? `${own.length} Nobod${own.length===1?'y has':'ies have'} left the shelf and found somebody, in ${nc} cit${nc===1?'y':'ies'}. They are not available any more. <a href="/world" data-link style="white-space:nowrap">See them on the map →</a>` : 'No Nobody has been adopted yet. <a href="/" data-link>Be the first →</a>';
   $('adoptedGrid').innerHTML = own.map(o=>{ const b=nobody(o.no); return `<a class="card" href="/no/${b.num}" data-link><div class="pic" style="background:${b.paper}"><img src="${b.src}" alt="${esc(b.name)}, ${b.label}" loading="lazy"><span class="tag">ADOPTED</span></div><div class="cap"><span><b>${esc(b.name)}</b> <span class="muted">${b.label}</span></span><span class="muted">${esc(o.owner)} · ${esc(o.city)}</span></div></a>`; }).join('');
 }
@@ -940,6 +946,7 @@ function routeView(){
   const old = {'#shelf':'/shelf', '#xmas':'/christmas', '#crew':'/cabin-crew'}[location.hash];
   if (p==='/' && old){ history.replaceState(null,'',old); return routeView(); }
   if (p==='/shelf') return renderShelf('vAll');
+  if (p==='/christmas' && !XMAS_ON){ history.replaceState(null,'','/'); return renderShelf(); }
   if (p==='/christmas') return renderShelf('vXmas');
   if (p==='/cabin-crew') return renderShelf('vCrew');
   if (p==='/adopted') return renderAdopted();
