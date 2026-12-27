@@ -20,8 +20,8 @@ export function isSanta(n){ return SANTAS.indexOf(n)>=0 || (n>XMAS_FIRST && n<=9
 export function isSnowman(n){ return SNOWMEN.indexOf(n)>=0 || (n>XMAS_FIRST && n<=9999 && (n-XMAS_FIRST)%7===0 && (n-XMAS_FIRST)%6!==0); }
 // Set XMAS_ON to false to put the Christmas Nobodies away: not shown and not up for adoption.
 // The ones already adopted stay on the world map, and their own pages still work.
-// Set to true to show them.
-export var XMAS_ON=true;
+// Set to true to bring them back.
+export var XMAS_ON=false;
 export function isXmas(n){ return n>=XMAS_FROM && n<=XMAS_TO; }
 
 // ---- Advent calendar --------------------------------------------------------
