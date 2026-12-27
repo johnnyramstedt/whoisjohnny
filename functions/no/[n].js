@@ -3,7 +3,7 @@
 // link preview tags are changed so a shared link shows this Nobody, its name
 // and where it lives, instead of the general picture.
 
-import { nobody, isXmas, storyOf } from '../../assets/nobody.js';
+import { nobody, isXmas, XMAS_ON, storyOf } from '../../assets/nobody.js';
 
 const START = 50;
 
@@ -15,6 +15,7 @@ export async function onRequestGet({ request, env, params }) {
   try {
     const ix = env.NOBODIES ? (await env.NOBODIES.get('index', 'json')) || { max: START, owned: {} } : { max: START, owned: {} };
     if (!(isXmas(n) || n <= ix.max)) return page;
+    if (isXmas(n) && !XMAS_ON && !(ix.owned && ix.owned[n])) return page; // put away for now
     const b = nobody(n), o = ix.owned && ix.owned[n];
     const title = b.name + ', ' + b.label + ' · WhoIsJohnny?';
     const desc = o

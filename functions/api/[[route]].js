@@ -9,7 +9,7 @@
 //   NOTIFY_EMAIL      Optional. Where the note about each adoption goes (default hello@whoisjohnny.com).
 //   POLAR_API         Optional. Set to https://sandbox-api.polar.sh to test with Polar's sandbox.
 
-import { nameOf, pad, label, isXmas, XMAS_FROM, XMAS_TO, setXmasMax, cityRow, xmasOpen, xmasOpenAt, adventDoor } from '../../assets/nobody.js';
+import { nameOf, pad, label, isXmas, XMAS_ON, XMAS_FROM, XMAS_TO, setXmasMax, cityRow, xmasOpen, xmasOpenAt, adventDoor } from '../../assets/nobody.js';
 
 const START = 50;        // Nobodies on the first shelf
 const REFILL_AT = 20;    // when fewer than this are left (regular and Christmas, counted apart)...
@@ -108,6 +108,7 @@ function freeList(ix) {
   return out;
 }
 function freeXmas(ix) {
+  if (!XMAS_ON) return []; // put away for now
   const now = Date.now(), out = [];
   for (let n = XMAS_FROM; n <= XMAS_TO; n++) {
     if (ix.owned[n] || !xmasOpen(n, now)) continue; // behind a door of the advent calendar not yet opened
@@ -117,7 +118,7 @@ function freeXmas(ix) {
   }
   return out;
 }
-const onShelf = (ix, no) => (isXmas(no) && xmasOpen(no)) || (no >= 1 && no <= ix.max);
+const onShelf = (ix, no) => (XMAS_ON && isXmas(no) && xmasOpen(no)) || (no >= 1 && no <= ix.max);
 
 async function polar(env, path, opts = {}) {
   const base = env.POLAR_API || 'https://api.polar.sh';
@@ -173,7 +174,7 @@ async function shelf(env, url, ctx) {
 
   // Refill: when fewer than REFILL_AT are left, LITTER new ones arrive. The same for the Christmas ones.
   if (freeList(ix).length < REFILL_AT) { ix.max += LITTER; ix.lastLitter = ix.max - LITTER + 1; changed = true; }
-  if (freeXmas(ix).length < REFILL_AT && XMAS_TO + LITTER <= 9999) { ix.xmax = XMAS_TO + LITTER; setXmasMax(ix.xmax); changed = true; }
+  if (XMAS_ON && freeXmas(ix).length < REFILL_AT && XMAS_TO + LITTER <= 9999) { ix.xmax = XMAS_TO + LITTER; setXmasMax(ix.xmax); changed = true; }
   if (changed) await putIndex(env, ix);
 
   const held = Object.keys(ix.holds).map(Number).filter(n => ix.holds[n].u > now && !ix.owned[n]);
@@ -240,7 +241,7 @@ async function adopt(request, env, url, ctx) {
   if (DAILY_MAX && dayCount >= DAILY_MAX) return json({ error: 'That is all the Nobodies for today. The shelf opens again tomorrow. They will still be here.' }, 429);
 
   const ix = await getIndex(env);
-  if (!onShelf(ix, no)) return json({ error: isXmas(no) ? nameOf(no) + ' is still behind door ' + adventDoor(no) + ' of the advent calendar. It comes out on ' + adventDoor(no) + ' December.' : 'That Nobody is not on the shelf.' }, 400);
+  if (!onShelf(ix, no)) return json({ error: XMAS_ON && isXmas(no) ? nameOf(no) + ' is still behind door ' + adventDoor(no) + ' of the advent calendar. It comes out on ' + adventDoor(no) + ' December.' : 'That Nobody is not on the shelf.' }, 400);
   const done = await env.NOBODIES.get('own:' + no);
   if (ix.owned[no] || done) return json({ error: nameOf(no) + ' already belongs to somebody.', taken: true }, 409);
   const h = ix.holds[no];
@@ -406,6 +407,7 @@ async function one(env, url) {
     }
     return json({ exists: true, owned: true, owner: o.o, city: o.c, since: o.s, mine, ...extra });
   }
+  if (isXmas(no) && !XMAS_ON) return json({ exists: false });
   if (isXmas(no) && !xmasOpen(no)) return json({ exists: true, owned: false, locked: true, door: adventDoor(no), opens: xmasOpenAt(no) });
   const h = ix.holds[no];
   return json({ exists: true, owned: false, held: !!(h && h.u > Date.now()), price: ALL_FREE || (isXmas(no) && xmasFree()) ? 0 : PRICE });
