@@ -81,7 +81,7 @@ footer{margin-top:44px;padding-top:18px;padding-bottom:40px;color:var(--muted);f
     <button class="t" id="all">Choose somebody else</button>
   </section>
 </main>
-<footer>Nobodies is an art project by Johnny Ramstedt. <a href="https://whoisjohnny.com/">See the others</a><br>We count how far each Nobody travels. No names, no cookies.</footer>
+<footer>Nobodies is an art project by Johnny Ramstedt. <a href="https://whoisjohnny.com/">See the others</a><br>We count how far each Nobody travels, and to which countries. No names, no cookies.</footer>
 <script type="module">
 import { nobody } from '/assets/nobody.js';
 import { TYPES, pickFor, read, newCode } from '/assets/knows.js';
@@ -102,6 +102,7 @@ function seen() {
 }
 function host() { try { return new URL(document.referrer).hostname; } catch (e) { return ''; } }
 function sent(via) { note({ k: 'sent', code, id: cur.id, parent: st().parent || '', from: st().from || '', via }); }
+function answer(a) { if (cur.code) note({ k: 'answer', code: cur.code, id: cur.id, a }); }
 // Every send gets a link of its own, so two friends are two branches.
 function fresh() {
   code = newCode();
@@ -143,9 +144,10 @@ function go(id, replace) { const s = { mine: true, seen: true, from: st().from |
   history[replace ? 'replaceState' : 'pushState'](s, '', '/knows/' + id); show(!replace); }
 
 $('other').onclick = () => go(cur.type.id + '-' + pickFor(cur.type), true);
-$('all').onclick = $('back').onclick = () => go('');
+$('all').onclick = () => go('');
+$('back').onclick = () => { answer('fair'); go(''); };
 $('wa').onclick = () => { sent('whatsapp'); $('note').textContent = 'Now we wait.'; setTimeout(fresh, 400); };
-$('deny').onclick = () => { $('note').textContent = 'Noted. That is what the others said too.'; };
+$('deny').onclick = () => { answer('deny'); $('note').textContent = 'Noted. That is what the others said too.'; };
 $('copy').onclick = async () => {
   const url = link(); sent('copy');
   try { await navigator.clipboard.writeText(url); $('note').textContent = 'Copied. Send it to them.'; }
