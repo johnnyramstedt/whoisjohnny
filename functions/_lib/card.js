@@ -18,8 +18,8 @@ async function loadFonts(env, origin) {
   return fonts;
 }
 
-const x = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const fit = (text, max, width) => Math.min(max, Math.floor(width / (Math.max(1, text.length) * 0.56)));
+export const x = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const fit = (text, max, width) => Math.min(max, Math.floor(width / (Math.max(1, text.length) * 0.56)));
 
 // info: { owned, city, price }
 export function cardSvg(n, info) {
@@ -41,10 +41,12 @@ ${fig}
 </svg>`;
 }
 
-export async function cardPng(env, origin, n, info) {
+export function cardPng(env, origin, n, info) { return svgPng(env, origin, cardSvg(n, info)); }
+
+export async function svgPng(env, origin, svg) {
   await start();
   const fontBuffers = await loadFonts(env, origin);
-  const r = new Resvg(cardSvg(n, info), {
+  const r = new Resvg(svg, {
     font: { fontBuffers, defaultFontFamily: 'Instrument Sans', loadSystemFonts: false },
     fitTo: { mode: 'width', value: 1200 },
   });

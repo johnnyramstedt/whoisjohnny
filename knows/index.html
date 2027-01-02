@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Everybody knows a Nobody.</title>
+<meta name="description" content="You know somebody like this. Find their Nobody and send it to them.">
+<meta property="og:title" content="Everybody knows a Nobody.">
+<meta property="og:description" content="You know somebody like this. Find their Nobody and send it to them.">
+<meta property="og:image" content="https://whoisjohnny.com/og-nobodies-free.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A row of small hand-drawn figures.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=instrument-sans:400,600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f6f2;--ink:#151515;--soft:#3a3833;--muted:#6a675f;--line:#dcd9d0;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Instrument Sans",Arial,Helvetica,sans-serif}
+a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #2b44ff;outline-offset:3px}
+[hidden]{display:none!important}
+header,main,footer{max-width:940px;margin:0 auto;padding:0 20px}
+header{padding-top:18px}
+.word{font-weight:600;font-size:20px;letter-spacing:-.02em;text-decoration:none;display:inline-block;padding:8px 0}
+h1{margin:22px 0 10px;font-size:clamp(40px,8vw,76px);line-height:.98;letter-spacing:-.045em;font-weight:600;text-wrap:balance}
+h1:focus{outline:0}
+.lede{margin:0 0 24px;font-size:19px;line-height:1.4;color:var(--soft);max-width:34em}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:0 36px;border-top:2px solid var(--ink);list-style:none;margin:0;padding:0}
+#list button{display:flex;align-items:center;gap:16px;width:100%;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-size:19px;font-weight:600;line-height:1.2}
+#list button:hover span{text-decoration:underline;text-underline-offset:4px}
+#list img{width:60px;height:78px;padding:3px;border-radius:6px;flex:none}
+.cert{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:8px 28px;align-items:center;border:2px solid var(--ink);outline:1px solid var(--ink);outline-offset:-9px;padding:28px}
+.cert img{width:100%;max-height:420px;display:block}
+.cert p{margin:0}
+.cert .s{color:var(--soft)}
+.cert .nm{font-size:clamp(44px,8vw,84px);font-weight:600;line-height:1;letter-spacing:-.045em;overflow-wrap:anywhere}
+.cert .say{margin-top:22px;font-size:clamp(23px,3.4vw,34px);font-weight:600;line-height:1.18;letter-spacing:-.02em}
+.cert .say span{display:block}
+@media(max-width:600px){.cert{grid-template-columns:1fr;padding:22px;text-align:center}.cert img{max-height:250px}.cert .say{margin-top:12px}}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:50px;padding:12px 24px;border:1.5px solid var(--ink);border-radius:999px;background:#fff;font-weight:600;text-decoration:none}
+.b.main{background:var(--ink);color:var(--bg)}
+.b.wa{background:#157a40;border-color:#157a40;color:#fff}
+.b svg{width:19px;height:19px;fill:currentColor}
+@media(max-width:600px){.acts .b{flex:1 1 40%;padding-inline:10px}.acts .wide{flex-basis:100%}}
+.note{min-height:1.5em;margin:12px 0 0;color:var(--soft)}
+.t{background:none;border:0;padding:10px 0;text-decoration:underline;text-underline-offset:3px;color:var(--soft)}
+footer{margin-top:44px;padding-top:18px;padding-bottom:40px;color:var(--muted);font-size:15px}
+</style>
+</head>
+<body>
+<header><a class="word" href="https://whoisjohnny.com/">WhoIsJohnny?</a></header>
+<main>
+  <section id="vPick" hidden>
+    <h1 tabindex="-1">Everybody knows a Nobody.</h1>
+    <p class="lede">Who do you know? Pick one, and send it to them.</p>
+    <ul id="list"></ul>
+  </section>
+  <section id="vCert" hidden>
+    <h1 tabindex="-1" id="cTitle"></h1>
+    <p class="lede" id="cLede"></p>
+    <div class="cert" id="cert">
+      <img id="cImg" alt="">
+      <div><p class="s">This is to certify that</p><p class="nm" id="cName"></p><p class="s" id="cNo"></p><p class="say" id="cSay"></p></div>
+    </div>
+    <div class="acts" id="aSend">
+      <a class="b wa wide" id="wa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.1-1.3A10 10 0 1 0 12 2Zm0 2a8 8 0 1 1-4.3 14.7l-.4-.2-2.5.7.7-2.4-.3-.4A8 8 0 0 1 12 4Zm-3 3.8c-.3 0-.7.1-1 .5-.3.4-1 1-1 2.3s1 2.6 1.1 2.8c.1.2 1.9 3 4.7 4.1 2.3.9 2.8.7 3.3.7.5-.1 1.6-.7 1.9-1.3.2-.6.2-1.2.1-1.3l-.5-.3-1.9-.9c-.2-.1-.4-.1-.6.1l-.9 1.1c-.1.2-.3.2-.6.1-.3-.2-1.2-.5-2.2-1.4-.8-.7-1.4-1.6-1.5-1.9-.2-.3 0-.4.1-.6l.7-.8c.1-.2.1-.3 0-.5l-.9-2.1c-.2-.5-.4-.6-.8-.6Z"/></svg>Send on WhatsApp</a>
+      <button class="b" id="copy">Copy link</button>
+      <button class="b" id="other">Another one</button>
+    </div>
+    <div class="acts" id="aGot">
+      <button class="b main wide" id="back">Fair. Send one back</button>
+      <a class="b" id="save" download>Save picture</a>
+      <button class="b" id="deny">This is not me</button>
+    </div>
+    <p class="note" id="note" role="status"></p>
+    <button class="t" id="all">Choose somebody else</button>
+  </section>
+</main>
+<footer>Nobodies is an art project by Johnny Ramstedt. <a href="https://whoisjohnny.com/">See the others</a><br>We count how far each Nobody travels. No names, no cookies.</footer>
+<script type="module">
+import { nobody } from '/assets/nobody.js';
+import { TYPES, pickFor, read, newCode } from '/assets/knows.js';
+const $ = id => document.getElementById(id);
+const param = new URLSearchParams(location.search).get('from');
+let cur = null, code = '';
+// Kept in the history entry, so nothing is stored on the device:
+// mine = made here, parent = the link that led here, from = where the visit came from, seen = already counted.
+const st = () => history.state || {};
+const note = (o) => fetch('/knows/count', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }).catch(() => {});
+
+// Count a visit once, and only when somebody is looking. Link previews never run this.
+function seen() {
+  if (document.visibilityState !== 'visible' || st().seen || st().mine) return;
+  const from = param || (/(^|\.)tiktok\.com$/.test(host()) ? 'tiktok' : host() === 'whoisjohnny.com' ? 'site' : '');
+  history.replaceState({ ...st(), seen: true, from }, '');
+  note(cur && cur.code ? { k: 'open', code: cur.code, id: cur.id } : { k: 'visit', from, id: cur ? cur.id : '' });
+}
+function host() { try { return new URL(document.referrer).hostname; } catch (e) { return ''; } }
+function sent(via) { note({ k: 'sent', code, id: cur.id, parent: st().parent || '', from: st().from || '', via }); }
+// Every send gets a link of its own, so two friends are two branches.
+function fresh() {
+  code = newCode();
+  $('wa').href = 'https://wa.me/?text=' + encodeURIComponent('I saw this Nobody and thought of you.\n' + link());
+}
+
+// One fresh Nobody per type; the one you see in the list is the one you send.
+function drawList() {
+  $('list').replaceChildren(...TYPES.map(t => {
+    const b = nobody(pickFor(t)), li = document.createElement('li'), btn = document.createElement('button'),
+      img = new Image(), s = document.createElement('span');
+    img.src = b.src; img.alt = ''; img.style.background = b.paper; s.textContent = t.who;
+    btn.append(img, s); btn.onclick = () => go(t.id + '-' + b.no); li.append(btn); return li;
+  }));
+}
+const link = () => location.origin + '/knows/' + cur.id + '-' + code;
+
+// Links made in this tab open as "send"; a link you were given opens as "received".
+function show(focus) {
+  cur = read(location.pathname.replace(/^\/knows\/?/, '').replace(/\/$/, ''));
+  const mine = !!(history.state && history.state.mine);
+  $('vPick').hidden = !!cur; $('vCert').hidden = !cur;
+  if (!cur) { drawList(); document.title = 'Everybody knows a Nobody.'; }
+  else {
+    const { b, type } = cur;
+    $('cTitle').textContent = mine ? 'You know this one.' : 'Somebody thinks this is you.';
+    $('cLede').textContent = mine ? 'Send it to the person you are thinking of.' : 'They saw this Nobody and thought of you. We have no further information.';
+    $('cert').style.background = b.paper; $('cImg').src = b.src; $('cImg').alt = 'The figure ' + b.name;
+    $('cName').textContent = b.name + '.'; $('cNo').textContent = b.label;
+    $('cSay').replaceChildren(...type.lines.map(l => { const s = document.createElement('span'); s.textContent = l + ' '; return s; }));
+    $('aSend').hidden = !mine; $('aGot').hidden = mine; $('all').hidden = !mine; $('note').textContent = '';
+    fresh();
+    $('save').href = '/knows/card/' + cur.id + '.png'; $('save').download = b.name + ' ' + b.num + '.png';
+    document.title = $('cTitle').textContent;
+  }
+  if (focus) { scrollTo(0, 0); (cur ? $('cTitle') : $('vPick').querySelector('h1')).focus({ preventScroll: true }); }
+}
+function go(id, replace) { const s = { mine: true, seen: true, from: st().from || '', parent: st().parent || (!st().mine && cur && cur.code) || '' };
+  history[replace ? 'replaceState' : 'pushState'](s, '', '/knows/' + id); show(!replace); }
+
+$('other').onclick = () => go(cur.type.id + '-' + pickFor(cur.type), true);
+$('all').onclick = $('back').onclick = () => go('');
+$('wa').onclick = () => { sent('whatsapp'); $('note').textContent = 'Now we wait.'; setTimeout(fresh, 400); };
+$('deny').onclick = () => { $('note').textContent = 'Noted. That is what the others said too.'; };
+$('copy').onclick = async () => {
+  const url = link(); sent('copy');
+  try { await navigator.clipboard.writeText(url); $('note').textContent = 'Copied. Send it to them.'; }
+  catch (e) { $('note').textContent = url; }
+  fresh();
+};
+addEventListener('popstate', () => show(true));
+document.addEventListener('visibilitychange', seen);
+show(); seen();
+</script>
+</body>
+</html>
