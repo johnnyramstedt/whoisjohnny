@@ -31,8 +31,15 @@ export function pickFor(type) {
   return n;
 }
 
-export function read(id) {
-  const m = /^([a-z-]+)-(\d{4})$/.exec(id || '');
+// A sent link ends with its own random code: quick-question-4821-k3x9qa.
+// The code says nothing about anybody. It only makes it possible to follow how far a Nobody travels.
+export const CODE = /^[a-z0-9]{6}$/;
+export function newCode() {
+  return [...crypto.getRandomValues(new Uint8Array(6))].map(v => 'abcdefghijkmnpqrstuvwxyz23456789'[v % 32]).join('');
+}
+
+export function read(path) {
+  const m = /^([a-z-]+)-(\d{4})(?:-([a-z0-9]{6}))?$/.exec(path || '');
   const type = m && TYPES.find(t => t.id === m[1]), n = m && +m[2];
-  return type && n >= FROM && n <= TO ? { id, type, n, b: nobody(n) } : null;
+  return type && n >= FROM && n <= TO ? { id: type.id + '-' + n, code: m[3] || '', type, n, b: nobody(n) } : null;
 }

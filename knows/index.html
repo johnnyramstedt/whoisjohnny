@@ -82,12 +82,32 @@ footer{margin-top:44px;padding-top:18px;padding-bottom:40px;color:var(--muted);f
     <button class="t" id="all">Choose somebody else</button>
   </section>
 </main>
-<footer>Nobodies is an art project by Johnny Ramstedt. <a href="https://whoisjohnny.com/">See the others</a></footer>
+<footer>Nobodies is an art project by Johnny Ramstedt. <a href="https://whoisjohnny.com/">See the others</a><br>We count how far each Nobody travels. No names, no cookies.</footer>
 <script type="module">
 import { nobody } from '/assets/nobody.js';
-import { TYPES, pickFor, read } from '/assets/knows.js';
+import { TYPES, pickFor, read, newCode } from '/assets/knows.js';
 const $ = id => document.getElementById(id);
-let cur = null;
+const param = new URLSearchParams(location.search).get('from');
+let cur = null, code = '';
+// Kept in the history entry, so nothing is stored on the device:
+// mine = made here, parent = the link that led here, from = where the visit came from, seen = already counted.
+const st = () => history.state || {};
+const note = (o) => fetch('/knows/count', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) }).catch(() => {});
+
+// Count a visit once, and only when somebody is looking. Link previews never run this.
+function seen() {
+  if (document.visibilityState !== 'visible' || st().seen || st().mine) return;
+  const from = param || (/(^|\.)tiktok\.com$/.test(host()) ? 'tiktok' : host() === 'whoisjohnny.com' ? 'site' : '');
+  history.replaceState({ ...st(), seen: true, from }, '');
+  note(cur && cur.code ? { k: 'open', code: cur.code, id: cur.id } : { k: 'visit', from, id: cur ? cur.id : '' });
+}
+function host() { try { return new URL(document.referrer).hostname; } catch (e) { return ''; } }
+function sent(via) { note({ k: 'sent', code, id: cur.id, parent: st().parent || '', from: st().from || '', via }); }
+// Every send gets a link of its own, so two friends are two branches.
+function fresh() {
+  code = newCode();
+  $('wa').href = 'https://wa.me/?text=' + encodeURIComponent('I saw this Nobody and thought of you.\n' + link());
+}
 
 // One fresh Nobody per type; the one you see in the list is the one you send.
 function drawList() {
@@ -98,7 +118,7 @@ function drawList() {
     btn.append(img, s); btn.onclick = () => go(t.id + '-' + b.no); li.append(btn); return li;
   }));
 }
-const link = () => location.origin + '/knows/' + cur.id;
+const link = () => location.origin + '/knows/' + cur.id + '-' + code;
 
 // Links made in this tab open as "send"; a link you were given opens as "received".
 function show(focus) {
@@ -114,24 +134,28 @@ function show(focus) {
     $('cName').textContent = b.name + '.'; $('cNo').textContent = b.label;
     $('cSay').replaceChildren(...type.lines.map(l => { const s = document.createElement('span'); s.textContent = l + ' '; return s; }));
     $('aSend').hidden = !mine; $('aGot').hidden = mine; $('all').hidden = !mine; $('note').textContent = '';
-    $('wa').href = 'https://wa.me/?text=' + encodeURIComponent('I saw this Nobody and thought of you.\n' + link());
+    fresh();
     $('save').href = '/knows/card/' + cur.id + '.png'; $('save').download = b.name + ' ' + b.num + '.png';
     document.title = $('cTitle').textContent;
   }
   if (focus) { scrollTo(0, 0); (cur ? $('cTitle') : $('vPick').querySelector('h1')).focus({ preventScroll: true }); }
 }
-function go(id, replace) { history[replace ? 'replaceState' : 'pushState']({ mine: true }, '', '/knows/' + id); show(!replace); }
+function go(id, replace) { const s = { mine: true, seen: true, from: st().from || '', parent: st().parent || (!st().mine && cur && cur.code) || '' };
+  history[replace ? 'replaceState' : 'pushState'](s, '', '/knows/' + id); show(!replace); }
 
 $('other').onclick = () => go(cur.type.id + '-' + pickFor(cur.type), true);
 $('all').onclick = $('back').onclick = () => go('');
-$('wa').onclick = () => { $('note').textContent = 'Now we wait.'; };
+$('wa').onclick = () => { sent('whatsapp'); $('note').textContent = 'Now we wait.'; setTimeout(fresh, 400); };
 $('deny').onclick = () => { $('note').textContent = 'Noted. That is what the others said too.'; };
 $('copy').onclick = async () => {
-  try { await navigator.clipboard.writeText(link()); $('note').textContent = 'Copied. Send it to them.'; }
-  catch (e) { $('note').textContent = link(); }
+  const url = link(); sent('copy');
+  try { await navigator.clipboard.writeText(url); $('note').textContent = 'Copied. Send it to them.'; }
+  catch (e) { $('note').textContent = url; }
+  fresh();
 };
 addEventListener('popstate', () => show(true));
-show();
+document.addEventListener('visibilitychange', seen);
+show(); seen();
 </script>
 </body>
 </html>

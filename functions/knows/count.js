@@ -1,0 +1,38 @@
+// POST /knows/count : how far the Nobodies travel.
+// Saves what happened to a link, never who did it: no name, no address, no cookie, no IP.
+//   kn:v:<time><random>  somebody came to the page without a friend's link
+//   kn:s:<code>          a link was sent (WhatsApp or copied), and which link led to it
+//   kn:o:<code>          a sent link was opened
+// Everything needed is in the metadata, so /knows/spread only has to list the keys.
+
+import { read, CODE } from '../../assets/knows.js';
+
+const YEAR = 365 * 86400, FROM = ['tiktok', 'instagram', 'youtube', 'facebook', 'site'];
+const BOT = /bot|crawl|spider|preview|facebookexternalhit|whatsapp\/|headlesschrome/i;
+const DAY_MAX = 400; // per server instance: a flood must not use up the writes that adoptions need
+let day = '', used = 0;
+
+export async function onRequestPost({ request, env }) {
+  const done = new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
+  const ua = request.headers.get('user-agent') || '', kv = env.NOBODIES;
+  if (!kv || BOT.test(ua) || request.headers.get('origin') !== new URL(request.url).origin) return done;
+  const today = new Date().toISOString().slice(0, 10);
+  if (today !== day) { day = today; used = 0; }
+  if (used >= DAY_MAX) return done;
+  try {
+    const d = JSON.parse((await request.text()).slice(0, 500)), c = read(d.id), t = Date.now();
+    const from = /musical_ly|bytedance|tiktok/i.test(ua) ? 'tiktok' : FROM.includes(d.from) ? d.from : '';
+    const save = (key, metadata) => { used++; return kv.put(key, '', { metadata, expirationTtl: YEAR }); };
+    if (d.k === 'visit') {
+      await save('kn:v:' + t.toString(36) + Math.random().toString(36).slice(2, 7), { t, f: from });
+    } else if (c && CODE.test(d.code)) {
+      if (d.k === 'sent' && await kv.get('kn:s:' + d.code) === null) {
+        await save('kn:s:' + d.code, { t, c: c.id, p: CODE.test(d.parent) && d.parent !== d.code ? d.parent : '', f: from, v: d.via === 'copy' ? 'copy' : 'whatsapp' });
+      } else if (d.k === 'open') {
+        const old = (await kv.getWithMetadata('kn:o:' + d.code)).metadata;
+        if (!old || old.n < 50) await save('kn:o:' + d.code, { t: old ? old.t : t, c: c.id, n: old ? old.n + 1 : 1 });
+      }
+    }
+  } catch (e) { /* counting must never get in the way */ }
+  return done;
+}

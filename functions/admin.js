@@ -2,27 +2,14 @@
 // The key is not in the code, only its SHA-256 hash.
 // /admin?key=...&csv=1 downloads the same list as a CSV file (opens in Excel and Google Sheets).
 import { nameOf, label } from '../assets/nobody.js';
+import { isAdmin, esc, H, listAll } from './_lib/admin.js';
 
-const ADMIN_HASH = '15201e2ed80f029ee0472001b2208bb3a2f6f082b05750411bab1cff32fd7519';
-
-async function sha(s) {
-  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
-  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
-}
-const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const day = t => t ? new Date(t).toISOString().replace('T', ' ').slice(0, 16) + ' UTC' : '';
-const H = { 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow', 'referrer-policy': 'no-referrer' };
-
-async function listAll(kv, prefix) {
-  const out = []; let cursor;
-  do { const r = await kv.list({ prefix, cursor }); out.push(...r.keys); cursor = r.list_complete ? null : r.cursor; } while (cursor);
-  return out;
-}
 
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const key = url.searchParams.get('key') || '';
-  if (!key || await sha(key) !== ADMIN_HASH) return new Response('Not found', { status: 404, headers: H });
+  if (!await isAdmin(key)) return new Response('Not found', { status: 404, headers: H });
   const kv = env.NOBODIES, people = {};
   const P = e => people[e] || (people[e] = { email: e, nobodies: [], city: '', news: '', first: 0 });
 
