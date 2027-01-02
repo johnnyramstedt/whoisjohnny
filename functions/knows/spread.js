@@ -1,7 +1,7 @@
 // /knows/spread?key=... : how the Nobodies travel. Only for Johnny: its own key, or the one to /admin. In Swedish.
 
 import { read, TYPES } from '../../assets/knows.js';
-import { canSeeSpread, esc, H, listAll } from '../_lib/admin.js';
+import { canSeeSpread, countPrefix, esc, H, listAll } from '../_lib/admin.js';
 
 const when = t => new Date(t).toLocaleString('sv-FI', { timeZone: 'Europe/Helsinki', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const SRC = { tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube', facebook: 'Facebook', site: 'whoisjohnny.com' };
@@ -17,7 +17,7 @@ export async function onRequestGet({ request, env }) {
   const key = new URL(request.url).searchParams.get('key') || '';
   if (!await canSeeSpread(key)) return page(`<h1>Så sprids de</h1><p>${key ? 'Den nyckeln stämmer inte.' : 'Skriv in nyckeln för att se siffrorna.'}</p><form><label for="key">Nyckel</label><br><input id="key" name="key" type="password" autocomplete="current-password"> <button>Öppna</button></form>`, 404);
   if (!env.NOBODIES) return page('<h1>Databasen saknas</h1><p>Kopplingen NOBODIES finns inte här.</p>', 500);
-  const [visits, sentKeys, openKeys] = await Promise.all(['kn:v:', 'kn:s:', 'kn:o:'].map(p => listAll(env.NOBODIES, p)));
+  const [visits, sentKeys, openKeys] = await Promise.all(['v:', 's:', 'o:'].map(p => listAll(env.NOBODIES, countPrefix(request.url) + p)));
 
   const links = new Map();
   const at = (k, m) => links.get(k) || links.set(k, { code: k, c: read(m.c), t: m.t, sent: null, open: null, kids: [], depth: 1 }).get(k);

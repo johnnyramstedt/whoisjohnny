@@ -12,6 +12,9 @@ export async function canSeeSpread(key) { return !!key && [ADMIN_HASH, SPREAD_HA
 export const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 export const H = { 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow', 'referrer-policy': 'no-referrer' };
 
+// Where the /knows counts are kept: the live site and the test addresses apart.
+export const countPrefix = url => /(^|\.)whoisjohnny\.com$/.test(new URL(url).hostname) ? 'kl:' : 'kn:';
+
 // Names and metadata of every KV entry that starts with prefix.
 export async function listAll(kv, prefix) {
   const out = []; let cursor;

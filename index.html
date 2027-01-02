@@ -51,6 +51,11 @@ h1.big{margin:0;font-size:clamp(56px,10vw,124px);line-height:.92;font-weight:600
 @keyframes waddle{0%{transform:rotate(-4deg)}50%{transform:rotate(0) translateY(-5px)}100%{transform:rotate(4deg)}}
 @media (prefers-reduced-motion:reduce){.track,.hop,.walker{animation:none}}
 
+.knows{display:block;margin:-48px 0 48px;background:#f3d34a;border-bottom:2px solid var(--ink);text-decoration:none}
+.knows .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 40px;padding-top:30px;padding-bottom:32px;font-size:19px;line-height:1.4}
+.knows .wrap>span:first-child{flex:1 1 320px}
+.knows b{display:block;font-size:clamp(30px,4.5vw,48px);line-height:1.02;letter-spacing:-.035em;font-weight:600;margin-bottom:8px}
+.knows .btn{align-self:center}
 .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
 .ctas .btn2{font-size:18px;padding:14px 26px;min-height:48px;text-decoration:none;display:inline-flex;align-items:center}
 .out{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;margin:-28px 0 56px;font-size:18px;color:var(--soft);text-decoration:none}
@@ -280,6 +285,7 @@ footer a{color:var(--muted)}
       <div class="ctas"><a class="btn" href="/shelf" data-link>Pick one · <span class="price">Free</span></a><a class="btn2" href="#gift">Give one as a gift</a></div>
     </div>
     <div class="parade" aria-label="Nobodies walking by"><div class="track" id="parade"></div></div>
+    <a class="knows" href="/knows/"><span class="wrap"><span><b>Everybody knows a Nobody.</b> The one who says “quick question”. The one who is five minutes away.</span><span class="btn">Send them one</span></span></a>
     <div class="wrap peek"><div class="phead"><div><h2 class="sec">Nobodies</h2><p class="sub">Every one is different. When one is gone, it is gone.</p></div><a class="btn2" href="/shelf" data-link>See them all →</a></div><div class="pgrid" id="peekShelf"></div></div>
     <div class="peek band-x" id="bandXmas" hidden><div class="wrap"><div class="phead"><div><h2 class="sec">Christmas Nobodies</h2><p class="sub">Santas, snowmen and others who did not ask for this.</p></div><a class="btn2" href="/christmas" data-link>See them all →</a></div><div class="pgrid" id="peekXmas"></div></div></div>
     <div class="peek band-c"><div class="wrap"><div class="phead"><div><h2 class="sec">Cabin Crew</h2><p class="sub">Ten Nobodies who work at 37,000 feet.</p></div><a class="btn2" href="/cabin-crew" data-link>Meet the crew →</a></div><div class="pgrid" id="peekCrew"></div></div></div>
@@ -441,11 +447,12 @@ footer a{color:var(--muted)}
   <!-- PRIVACY -->
   <section id="vPrivacy" hidden><div class="wrap legal">
     <h2>Privacy</h2>
-    <p class="muted">Last updated 29 November 2026.</p>
+    <p class="muted">Last updated 2 January 2027.</p>
     <h3>Who is responsible</h3>
     <p>Johnny Ramstedt, a private individual in Finland. Contact: hello@whoisjohnny.com.</p>
     <h3>What we keep</h3>
     <p>When you adopt a Nobody, we keep the name you give for the register (or "Anonymous") and the city. These are shown publicly. We keep your email address and use it only to send you your Nobody, through our email provider Resend. If you give a Nobody as a gift, we keep the note and the name you sign it with, and show them only to whoever has the gift link. If you add the receiver's email, we use it once, to send them the gift, and for nothing else. If you sign up for news, we keep your email address until you ask us to remove it.</p>
+    <p>On the page Everybody knows a Nobody, every link you send gets a random code. We count when a link is sent and opened, which link led to the next one, which Nobody it was, and whether a visit came from TikTok or a similar place. We do not save names, phone numbers, IP addresses or cookies for this, and we cannot see who sent what to whom. The counts are deleted after a year.</p>
     <h3>Who gets it</h3>
     <p>Resend (sending email) and Cloudflare (hosting). We do not sell personal data and do not use it for advertising. The fonts come from Bunny Fonts, which says it does not log or track visitors. Only if you say OK to cookies, we use Google Analytics to count visits and see which pages are read. It sets cookies and sends Google the page address (without any private link key), your browser type and an approximate location. If you say no thanks, nothing is sent. You can change your mind with the Cookies link at the bottom of every page.</p>
     <h3>Pictures and poster</h3>
